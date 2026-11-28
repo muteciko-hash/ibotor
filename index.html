@@ -148,7 +148,7 @@ h1,.ct b{font-weight:800}
 </style>
 </head>
 <body>
-<div id="top"><b>TorBox</b><button class="tab on" data-t="movie">Film</button><button class="tab" data-t="series">Dizi</button><span style="flex:1"></span>
+<div id="top"><b>TorBox</b><button class="tab on" data-t="movie">Film</button><button class="tab" data-t="series">Dizi</button><button class="tab" data-t="other" id="tabo" hidden>Diğer</button><span style="flex:1"></span>
 <button class="ib" id="bs" aria-label="Ara"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 <button class="ib" id="bg" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
 <header id="hero" aria-label="Öne çıkanlar"></header>
@@ -186,21 +186,25 @@ function genre(i){const g=GN[i],ty=tab;let sk=0;
 sheet('<h3>'+E(g[0])+'</h3><div class="strip" id="gl" style="flex-wrap:wrap;overflow:visible;padding:0"></div><p class="m" id="gm">Yükleniyor…</p><button class="b" id="gx" style="display:none;width:100%;margin-top:14px">Daha fazla</button>',1);
 const more=async()=>{try{const d=await G('https://v3-cinemeta.strem.io/catalog/'+ty+'/top/genre='+encodeURIComponent(g[1])+(sk?'&skip='+sk:'')+'.json'),a=d.metas||[];sk+=a.length;const m=a.filter(x=>x.poster);$('#gl').insertAdjacentHTML('beforeend',strip(m));$('#gm').textContent=sk?'':'Sonuç yok.';$('#gx').style.display=a.length?'flex':'none'}catch(e){$('#gm').textContent='Yüklenemedi: '+e.message}};
 $('#gx').onclick=more;SC.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k)};more()}
-function draw(){const v=rows.map((r,i)=>[r,i]).filter(a=>a[0].c.type==tab),sec=(t,a)=>a.length?`<section><h2>${t}</h2><div class="strip">${strip(a)}</div></section>`:'';
+const tabOf=c=>c.type=='movie'?'movie':c.type=='series'?'series':'other';
+function draw(){const v=rows.map((r,i)=>[r,i]).filter(a=>tabOf(a[0].c)==tab),sec=(t,a)=>a.length?`<section><h2>${t}</h2><div class="strip">${strip(a)}</div></section>`:'';
 $('#chips').innerHTML=v.map(a=>`<button data-g="${a[1]}">${E(a[0].c.name)}</button>`).join('');
+$('#tabo').hidden=!rows.some(r=>tabOf(r.c)=='other');
 $('#gen').innerHTML=GN.map((g,i)=>`<button data-gn="${i}">${g[0]}</button>`).join('');
 $('#rows').innerHTML=sec('Devam et',hist.filter(x=>x.type==tab))+sec('Listem',fav.filter(x=>x.type==tab))+v.map(a=>`<section id="r${a[1]}"><h2 class="sh">${E(a[0].c.name)}<button data-all="${a[1]}">Tümü ›</button></h2><div class="strip" id="s${a[1]}">${a[0].items?strip(a[0].items):'<i class="sk"></i>'.repeat(5)}</div></section>`).join('')||'<p class="m">Liste yok.</p>'}
+const pool=async(f,n)=>{let i=0;await Promise.all(Array(n).fill(0).map(async()=>{while(i<f.length)await f[i++]()}))};
 async function load(){if(!cfg.cat){settings();return}
 $('#rows').innerHTML='<p class="m">Listeler yükleniyor…</p>';
 carT='';const ck='cat:'+cfg.cat,cc=J(ck,null),old={};if(cc&&cc.length){rows=cc;cc.forEach(r=>old[r.c.type+r.c.id]=r.items);draw();first()}
 try{const b=B(cfg.cat),m=await G(b+'/manifest.json');
-rows=(m.catalogs||[]).filter(c=>['movie','series'].includes(c.type)&&!(c.extra||[]).some(e=>e.isRequired)&&!(c.extraRequired||[]).length).slice(0,20).map(c=>({c,items:old[c.type+c.id]||null}));
+const xs=c=>{const r=(c.extra||[]).find(e=>e.isRequired);if(r)return r.options&&r.options.length?r.name+'='+encodeURIComponent(r.options[0]):null;return(c.extraRequired||[]).length?null:''};
+rows=(m.catalogs||[]).filter(c=>c.type&&xs(c)!==null).slice(0,80).map(c=>{const x=xs(c);return{c:Object.assign({},c,{_x:x,name:x?c.name+' · '+decodeURIComponent(x.split('=')[1]):c.name}),items:old[c.type+c.id]||null}});
 draw();first();
-Promise.all(rows.map(async(r,i)=>{try{const d=await G(b+'/catalog/'+r.c.type+'/'+encodeURIComponent(r.c.id)+'.json');r.items=(d.metas||[]).filter(x=>x.poster)}catch(e){r.items=[]}
-const s=$('#s'+i);if(s)s.innerHTML=r.items.length?strip(r.items):'<p class="m">Boş</p>';first()})).then(()=>W(ck,rows.map(r=>({c:r.c,items:(r.items||[]).slice(0,30).map(x=>({id:x.id,type:x.type,name:x.name,poster:x.poster,background:x.background,releaseInfo:x.releaseInfo,year:x.year,imdbRating:x.imdbRating,description:(x.description||'').slice(0,200)}))}))))}
+pool(rows.map((r,i)=>async()=>{try{const d=await G(b+'/catalog/'+r.c.type+'/'+encodeURIComponent(r.c.id)+(r.c._x?'/'+r.c._x:'')+'.json');r.items=(d.metas||[]).filter(x=>x.poster).map(x=>{x.type=x.type||r.c.type;return x})}catch(e){r.items=[]}
+const s=$('#s'+i);if(s)s.innerHTML=r.items.length?strip(r.items):'<p class="m">Boş</p>';first()}),6).then(()=>W(ck,rows.map(r=>({c:r.c,items:(r.items||[]).slice(0,30).map(x=>({id:x.id,type:x.type,name:x.name,poster:x.poster,background:x.background,releaseInfo:x.releaseInfo,year:x.year,imdbRating:x.imdbRating,description:(x.description||'').slice(0,200)}))}))))}
 catch(e){if(rows.length)toast('Güncellenemedi, kayıtlı listeler gösteriliyor');else $('#rows').innerHTML='<p class="m">Listeler alınamadı: '+E(e.message)+'. Ayarlar’dan bağlantıyı kontrol et.</p>'}}
 let carT='';
-function first(){if(carT==tab)return;const r=rows.find(r=>r.c.type==tab&&r.items&&r.items.length);if(!r){$('#hero').innerHTML='';return}carT=tab;const a=r.items.slice(0,6);a.forEach(x=>reg[K(x)]=x);
+function first(){if(carT==tab)return;const r=rows.find(r=>tabOf(r.c)==tab&&r.items&&r.items.length);if(!r){$('#hero').innerHTML='';return}carT=tab;const a=r.items.slice(0,6);a.forEach(x=>reg[K(x)]=x);
 $('#hero').innerHTML=a.map(x=>{const k=E(K(x)),isF=fav.some(h=>K(h)==K(x));return`<div class="cc" data-k="${k}" style="background-image:url('${E(x.background||x.poster)}')"><span class="ct"><b>${E(x.name)}</b><small>${E((x.type=='movie'?'Film':'Dizi')+(x.releaseInfo||x.year?' · '+(x.releaseInfo||x.year):''))}${x.imdbRating?' · IMDb '+String(x.imdbRating).replace('.',','):''}</small><span class="cb"><button class="b p1" data-cp="${k}">${IP} Oynat</button><button class="b ic" data-cf="${k}" aria-label="Listem">${isF?IK:IA}</button></span></span></div>`}).join('');
 a.forEach(x=>info(x).then(d=>{if(d&&d.bd){const e=document.querySelector('.cc[data-k="'+CSS.escape(K(x))+'"]');if(e)e.style.backgroundImage="url('https://image.tmdb.org/t/p/w780"+d.bd+"')"}}))}
 function allv(i){const r=rows[i];sheet('<h3>'+E(r.c.name)+'</h3><div class="strip" style="flex-wrap:wrap;overflow:visible;padding:0">'+strip(r.items||[])+'</div>',1);SC.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k)}}
