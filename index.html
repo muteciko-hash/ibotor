@@ -145,6 +145,22 @@ h1,.ct b{font-weight:800}
 .th i{font-style:normal;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:12px}
 .et{display:flex;flex-direction:column;gap:2px;min-width:0}.et b{font-size:14px}.ep .et small{margin-left:0;color:var(--mut);font-size:12px}
 @media(orientation:landscape) and (max-height:520px){.dh{height:100vh;height:100dvh}.dh:after{background:linear-gradient(to top,#000 3%,rgba(0,0,0,.6) 38%,rgba(0,0,0,.05) 72%)}.di{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:28px;width:100%;padding:0 24px 22px calc(env(safe-area-inset-left) + 24px)}.dl{width:40%;flex:none}.dq{flex:1;min-width:0}.di .bt .b.p1{flex:1;padding:0 22px}.di .bt .b.ic{flex:none;padding:0}.db{padding:8px 24px 30px}}
+#pl{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#pl video{object-fit:contain;background:#000}#pl.cover video{object-fit:cover}
+#cu{position:absolute;left:5%;right:5%;bottom:calc(env(safe-area-inset-bottom) + 13%);text-align:center;color:#fff;font-weight:600;line-height:1.3;text-shadow:0 0 4px #000,0 0 8px #000,1px 1px 2px #000;pointer-events:none}
+#pc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.7));transition:opacity .25s}
+#pc.off{opacity:0;pointer-events:none}
+.pt{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 12px 0}
+#pn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.pm{display:flex;justify-content:center;align-items:center;gap:36px}
+.pm button{width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);font-size:24px;color:#fff}
+.pm #pp{width:78px;height:78px;font-size:30px}
+.pb{display:flex;align-items:center;gap:10px;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);font-size:13px;font-variant-numeric:tabular-nums}
+#pl #sk{flex:1;width:auto;margin:0;padding:0;border:0;background:none;accent-color:var(--ac)}
+#pe{z-index:2}
+#sp .so{display:flex;align-items:center;gap:10px;margin-bottom:10px}#sp .so span{flex:1;color:var(--mut);font-size:13px}
+#sp .so button{display:inline-block;width:auto;min-height:44px;padding:0 16px;border:1px solid #23232b;border-radius:999px;text-align:center}
+#sp .so b{min-width:64px;text-align:center}
 </style>
 </head>
 <body>
@@ -157,7 +173,12 @@ h1,.ct b{font-weight:800}
 <div id="dt"></div>
 <div id="sh"><div id="shc"></div></div>
 <div id="sh2"><div id="shc2"></div></div>
-<div id="pl"><div class="pc"><button class="x" onclick="history.back()" aria-label="Kapat">✕</button><button class="x w" id="sb">Altyazı</button><button class="x w" id="fs">Tam ekran</button></div><div id="pe"></div><div id="sp"></div><video id="v" controls playsinline></video></div>
+<div id="pl"><video id="v" playsinline webkit-playsinline></video><div id="cu"></div>
+<div id="pc"><div class="pt"><button class="x" onclick="history.back()" aria-label="Kapat">✕</button><span id="pn"></span><button class="x w" id="sb">Altyazı</button><button class="x w" id="fs">Doldur</button></div>
+<div class="pm"><button id="b10" aria-label="10 saniye geri">⏪</button><button id="pp" aria-label="Oynat veya duraklat">▶</button><button id="f10" aria-label="10 saniye ileri">⏩</button></div>
+<div class="pb"><span id="tc">0:00</span><input type="range" id="sk" min="0" max="1000" value="0" aria-label="İleri geri sar"><span id="td">0:00</span></div></div>
+<div id="pe"></div>
+<div id="sp"><div class="so"><span>Altyazı zamanı (− erken, + geç)</span><button data-o="-0.5">−0,5</button><b id="ov2">0,0 sn</b><button data-o="0.5">+0,5</button></div><div class="so"><span>Yazı boyutu</span><button data-z="-2">A−</button><b id="zv">20</b><button data-z="2">A+</button></div><div id="sll"></div></div></div>
 <div id="tt"></div>
 <script>
 const $=s=>document.querySelector(s),L=localStorage;
@@ -269,20 +290,39 @@ if(a.dataset.a=='w')web(s.url,x,s.a,type,id);else if(a.dataset.a=='c')navigator.
 const LN={tur:'Türkçe',eng:'İngilizce',ger:'Almanca',fre:'Fransızca',spa:'İspanyolca',ita:'İtalyanca',rus:'Rusça',ara:'Arapça',por:'Portekizce',pol:'Lehçe',dut:'Felemenkçe'},ln=c=>LN[String(c).toLowerCase()]||String(c||'?').toUpperCase(),isT=c=>/^tur?$/i.test(c||''),isE=c=>/^en/i.test(c||'');
 let subs=[];
 async function vtt(u){const b=await(await fetch(u)).arrayBuffer();let t=new TextDecoder('utf-8').decode(b);if(t.includes('\ufffd'))t=new TextDecoder('windows-1254').decode(b);t=t.replace(/\r/g,'').replace(/^\uFEFF/,'');return t.startsWith('WEBVTT')?t:'WEBVTT\n\n'+t.replace(/(\d+:\d+:\d+),(\d+)/g,'$1.$2')}
-async function addSub(s){try{const u=URL.createObjectURL(new Blob([await vtt(s.url)],{type:'text/vtt'})),v=$('#v');[...v.textTracks].forEach(t=>t.mode='disabled');const t=document.createElement('track');t.kind='subtitles';t.label=ln(s.lang);t.srclang=(s.lang||'').slice(0,2);t.src=u;t.default=true;v.appendChild(t);t.track.mode='showing';toast(ln(s.lang)+' altyazı açıldı')}catch(e){toast('Altyazı alınamadı')}}
+let cues=[],off=0,act='',pit=0,drag=0,ctl=0,fsz=+J('fsz',20)||20;
+function parseV(t){const out=[],re=/(?:(\d+):)?(\d+):(\d+)[.,](\d+)\s*-->\s*(?:(\d+):)?(\d+):(\d+)[.,](\d+)[^\n]*\n([\s\S]*?)(?=\n\n|\n*$)/g,sec=(h,m,se,ms)=>(+h||0)*3600+ +m*60+ +se+ +('0.'+ms);let m;while(m=re.exec(t))out.push({s:sec(m[1],m[2],m[3],m[4]),e:sec(m[5],m[6],m[7],m[8]),t:m[9]});return out}
+const cueT=t=>E(t.replace(/\{[^}]*\}/g,'').replace(/<[^>]+>/g,'')).replace(/\n/g,'<br>');
+const mmss=t=>{t=Math.max(0,t|0);const h=t/3600|0,m=(t%3600)/60|0,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+async function addSub(s){try{cues=parseV(await vtt(s.url));off=0;act='';$('#ov2').textContent='0,0 sn';toast(cues.length?ln(s.lang)+' altyazı açıldı':'Altyazı okunamadı')}catch(e){toast('Altyazı alınamadı')}}
+function tick(){const v=$('#v');if(!on('#pl'))return;const t=v.currentTime-off,c=cues.find(q=>t>=q.s&&t<=q.e),h=c?cueT(c.t):'';if(h!==act){act=h;$('#cu').innerHTML=h}
+if(!drag&&isFinite(v.duration)&&v.duration>0)$('#sk').value=v.currentTime/v.duration*1000;$('#tc').textContent=mmss(v.currentTime);$('#td').textContent=isFinite(v.duration)?mmss(v.duration):'';}
+function showC(){$('#pc').classList.remove('off');clearTimeout(ctl);ctl=setTimeout(()=>{if(!$('#v').paused&&$('#sp').style.display!='block')$('#pc').classList.add('off')},3500)}
 async function getSubs(type,id,file){const out=[],us=cfg.sub.split(/\s+/).filter(Boolean).map(B);await Promise.all(us.map(async u=>{try{let d;try{if(!file)throw 0;d=await G(u+'/subtitles/'+type+'/'+id+'/filename='+encodeURIComponent(file)+'.json')}catch(e){d=await G(u+'/subtitles/'+type+'/'+id+'.json')}(d.subtitles||[]).forEach(s=>s.url&&out.push(s))}catch(e){}}));out.sort((a,b)=>isT(b.lang)-isT(a.lang)||isE(b.lang)-isE(a.lang));return out}
-function web(u,x,file,type,id){const v=$('#v'),o=hist.find(h=>K(h)==K(x));hide(on('#sh2')?'#sh2':'#sh');history.replaceState({},'');$('#pe').textContent='';$('#sp').style.display='none';v.querySelectorAll('track').forEach(t=>t.remove());$('#pl').classList.add('on');v.src=u;
+function web(u,x,file,type,id){const v=$('#v'),o=hist.find(h=>K(h)==K(x));hide(on('#sh2')?'#sh2':'#sh');history.replaceState({},'');
+$('#pe').textContent='';$('#sp').style.display='none';cues=[];act='';$('#cu').innerHTML='';$('#cu').style.fontSize=fsz+'px';$('#zv').textContent=fsz;$('#ov2').textContent='0,0 sn';off=0;$('#pn').textContent=x.name;$('#pl').classList.add('on');v.controls=false;v.src=u;
 v.onloadedmetadata=()=>{if(x.type=='movie'&&o&&o.t>10&&o.t<v.duration-30)v.currentTime=o.t};
-v.onerror=()=>$('#pe').textContent='Bu dosya Safari’de açılmadı. Başka bir kaynak dene ya da VLC’de aç.';
-let last=0;v.ontimeupdate=()=>{if(x.type!='movie'||Date.now()-last<5000)return;last=Date.now();const h=hist.find(h=>K(h)==K(x));if(h){h.t=v.currentTime;h.d=v.duration;W('hist',hist)}};v.play().catch(()=>{});
+v.onerror=()=>$('#pe').textContent='Bu dosyanın görüntüsü Safari’de açılmadı. Başka bir kaynak dene ya da VLC’de aç.';
+v.onplay=()=>{$('#pp').textContent='⏸';showC()};v.onpause=()=>{$('#pp').textContent='▶';showC()};
+let last=0;v.ontimeupdate=()=>{if(x.type!='movie'||Date.now()-last<5000)return;last=Date.now();const h=hist.find(h=>K(h)==K(x));if(h){h.t=v.currentTime;h.d=v.duration;W('hist',hist)}};
+v.play().catch(()=>{});showC();clearInterval(pit);pit=setInterval(tick,150);
 subs=[];getSubs(type,id,file).then(r=>{subs=r;const t=subs.find(s=>isT(s.lang));if(t&&on('#pl'))addSub(t)})}
+$('#pl').onclick=e=>{if(e.target.closest('.pt,.pm,.pb,#sp')){showC();return}const p=$('#pc');if(p.classList.contains('off'))showC();else{p.classList.add('off');$('#sp').style.display='none'}};
+$('#pp').onclick=()=>{const v=$('#v');if(v.paused)v.play();else v.pause()};
+$('#b10').onclick=()=>{const v=$('#v');v.currentTime=Math.max(0,v.currentTime-10)};
+$('#f10').onclick=()=>{$('#v').currentTime+=10};
+$('#sk').oninput=()=>{const v=$('#v');drag=1;if(v.duration)v.currentTime=$('#sk').value/1000*v.duration};
+$('#sk').onchange=()=>{drag=0};$('#sk').addEventListener('pointerup',()=>{drag=0});$('#sk').addEventListener('touchend',()=>{drag=0});
 $('#sb').onclick=()=>{const p=$('#sp');if(p.style.display=='block'){p.style.display='none';return}
 if(!cfg.sub){toast('Ayarlar’dan altyazı eklentisi ekle');return}
 if(!subs.length){toast('Altyazı bulunamadı');return}
-p.innerHTML=subs.slice(0,40).map((s,i)=>`<button data-j="${i}">${E(ln(s.lang))}${s.SubEncoding?' · '+E(s.SubEncoding):''} · ${i+1}</button>`).join('');p.style.display='block'};
-$('#sp').onclick=e=>{const b=e.target.closest('[data-j]');if(b){addSub(subs[b.dataset.j]);$('#sp').style.display='none'}};
-$('#fs').onclick=()=>{const v=$('#v');if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();else if(v.requestFullscreen)v.requestFullscreen()};
-function stopW(){const v=$('#v');v.pause();v.removeAttribute('src');v.load();$('#pl').classList.remove('on');$('#sp').style.display='none';draw()}
+$('#sll').innerHTML='<button class="pk" data-j="-1">Altyazısız</button>'+subs.slice(0,40).map((z,i)=>`<button class="pk" data-j="${i}">${E(ln(z.lang))} · ${i+1}</button>`).join('');p.style.display='block';showC()};
+$('#sp').onclick=e=>{const b=e.target.closest('[data-j]'),o=e.target.closest('[data-o]'),z=e.target.closest('[data-z]');
+if(b){const j=+b.dataset.j;if(j<0){cues=[];act='';$('#cu').innerHTML=''}else addSub(subs[j]);$('#sp').style.display='none'}
+else if(o){off=Math.round((off+ +o.dataset.o)*10)/10;$('#ov2').textContent=off.toFixed(1).replace('.',',')+' sn'}
+else if(z){fsz=Math.min(48,Math.max(12,fsz+ +z.dataset.z));W('fsz',fsz);$('#cu').style.fontSize=fsz+'px';$('#zv').textContent=fsz}};
+$('#fs').onclick=()=>{const c=$('#pl').classList.toggle('cover');$('#fs').textContent=c?'Sığdır':'Doldur'};
+function stopW(){const v=$('#v');v.pause();v.removeAttribute('src');v.load();clearInterval(pit);cues=[];act='';$('#cu').innerHTML='';$('#pl').classList.remove('on');$('#sp').style.display='none';draw()}
 function settings(){sheet(`<h3>Ayarlar</h3>
 <label>BetterPosters bağlantısı<input id="f1" value="${E(cfg.cat)}" placeholder="https://…/manifest.json" autocapitalize="off" spellcheck="false"></label>
 <label>TMDB anahtarı<input id="f2" value="${E(cfg.tmdb)}" autocapitalize="off" spellcheck="false"></label>
