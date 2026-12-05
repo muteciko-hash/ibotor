@@ -17,11 +17,13 @@
 :root{--bg:#0d0f13;--surf:#161920;--surf2:#1e222b;--bd:#2a2f3a;--ac:#e6b343;--red:#e11d2e;--mut:#8f96a3;--pw:clamp(104px,29vw,150px);--tb:calc(env(safe-area-inset-top) + 56px);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;min-height:100vh;min-height:100dvh;background:var(--bg);color:#f3f4f6;font:15px/1.42 "Plus Jakarta Sans",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow-x:hidden}
+html,body{height:100%;overflow:hidden}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;background:var(--bg)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;-webkit-appearance:none;appearance:none}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
-#top{position:relative;z-index:20;display:flex;align-items:center;gap:8px;height:calc(env(safe-area-inset-top) + 56px);padding:env(safe-area-inset-top) 14px 0 16px;background:#0d0f13;border-bottom:1px solid #1a1e27;}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:calc(env(safe-area-inset-top) + 56px);padding:env(safe-area-inset-top) 14px 0 16px;background:#0d0f13;border-bottom:1px solid #1a1e27;}
 #top .logo{display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-right:4px;line-height:1}
 #top .logo span{color:var(--red)}
 @media(max-width:420px){body.th #top .logo{display:none}}
@@ -76,7 +78,7 @@ h3{margin:4px 0 14px;font-size:18px;padding-right:52px;min-height:36px;display:f
 #chips button:first-child:after{content:"";position:absolute;right:9px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--ac)}
 
 h2{margin:0 16px 10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
-section{margin:18px 0;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
+section{margin:18px 0;scroll-margin-top:var(--tb)}
 .sh{display:flex;justify-content:space-between;align-items:center}
 .sh button{color:var(--mut);font-size:13px;font-weight:600;min-height:32px;padding:0 4px}
 .strip{scroll-snap-type:x proximity;gap:10px}
@@ -147,12 +149,12 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 </style>
 </head>
 <body>
-<div id="top"><b class="logo"><span>TOR</span>BOX</b><div id="seg" role="tablist"><i id="thumb"></i><button class="tab on" data-t="movie">Film</button><button class="tab" data-t="series">Dizi</button><button class="tab" data-t="other" id="tabo" hidden>Diğer</button></div><span style="flex:1"></span>
+<div id="app"><div id="top"><b class="logo"><span>TOR</span>BOX</b><div id="seg" role="tablist"><i id="thumb"></i><button class="tab on" data-t="movie">Film</button><button class="tab" data-t="series">Dizi</button><button class="tab" data-t="other" id="tabo" hidden>Diğer</button></div><span style="flex:1"></span>
 <button class="ib" id="bs" aria-label="Ara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 <button class="ib" id="bg" aria-label="Ayarlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
 <header id="hero" aria-label="Öne çıkanlar"><div class="hg"></div><div id="hc"></div><button class="arr l" id="hl" aria-label="Önceki">‹</button><button class="arr r" id="hr" aria-label="Sonraki">›</button></header>
 <nav class="chips" id="chips" aria-label="Listeler"></nav><nav class="chips" id="gen" aria-label="Kategoriler"></nav>
-<main id="rows"></main>
+<main id="rows"></main></div>
 <div id="dt"></div>
 <div id="sh"><div id="shc"></div></div>
 <div id="sh2"><div id="shc2"></div></div>
@@ -170,7 +172,7 @@ const K=x=>x.type+'|'+x.id;
 const up=(u,w)=>u?String(u).replace(/(image\.tmdb\.org\/t\/p\/)(?:w\d+|original)/,'$1'+w).replace(/(metahub\.space\/(?:poster|background|logo)\/)(?:small|medium)/,'$1large'):'';
 const pc=u=>String(u||'').replace(/(metahub\.space\/poster\/)small/,'$1medium').replace(/(image\.tmdb\.org\/t\/p\/)w(?:92|154|185|300)/,'$1w342');
 const mqP=matchMedia('(orientation:portrait)');
-function bgFor(x,d,big){const T='https://image.tmdb.org/t/p/';if(cfg.tmdb&&/^tt/.test(x.id)&&!(K(x) in ic))return null;const bd=d&&d.bd?T+'w1280'+d.bd:'',pp=d&&d.pp?T+(big?'original':'w780')+d.pp:'',bg=up(x.background,'w1280'),po=up(x.poster,'w780');return mqP.matches?(pp||bg||po):(bd||bg||pp||po)}
+function bgFor(x,d,big){const T='https://image.tmdb.org/t/p/';if(cfg.tmdb&&/^(?:tt|tmdb:)/.test(x.id)&&!(K(x) in ic))return null;const bd=d&&d.bd?T+(big?'original':'w1280')+d.bd:'',pp=d&&d.pp?T+(big?'original':'w780')+d.pp:'',bg=up(x.background,big?'original':'w1280'),po=up(x.poster,big?'original':'w780');return mqP.matches?(pp||bg||po):(bd||bg||pp||po)}
 async function G(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){throw new Error(e.name=='AbortError'?'zaman aşımı':/fetch|Load failed/i.test(e.message)?'bağlanılamadı':e.message)}finally{clearTimeout(t)}}
 const SV=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`,IP=SV('<path d="M7 4l13 8-13 8z"/>'),IA=SV('<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>'),IK=SV('<path d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z"/>'),ID=SV('<path d="M5 8l7 8 7-8z"/>');
 function togF(x){const k=K(x),i=fav.findIndex(h=>K(h)==k);if(i<0)fav.unshift(x);else fav.splice(i,1);W('fav',fav);draw();return i<0}
@@ -229,7 +231,7 @@ function slide(){const x=hs[hi];if(!x){$('#hc').innerHTML='';bgq++;$('#hero').qu
 const k=K(x),seq=++hseq;
 const fill=(d,f)=>{const r=rate(x,d)||[],g=f?(f.genres||[]).slice(0,3).map(z=>z.name).join(', '):'',c=f&&f.credits?f.credits.cast.slice(0,4).map(z=>z.name).join(', '):'',tk=f?trailerKey(f):null,isF=fav.some(h=>K(h)==k),ovt=(d&&d.ov)||x.description||'';
 $('#hc').innerHTML=`<h1>${E(x.name)}</h1><div class="meta">${r[1]?`<span class="pill${r[0]=='TMDB'?' t':''}">${r[0]} ${String(r[1]).replace('.',',')}</span>`:''}<span>${E((d&&d.y)||x.releaseInfo||x.year||'')}</span><span>${x.type=='movie'?'Film':'Dizi'}</span></div><p class="ov">${E(ovt)}</p>${c?'<p class="cast">Oyuncular: '+E(c)+'</p>':''}${g?'<p class="cast">Tür: '+E(g)+'</p>':''}<div class="hbt"><button class="b p1" data-hp>${IP} Oynat</button>${tk?`<button class="b p1" data-ht="${E(tk)}">${IP} Fragman</button>`:''}<button class="b ic" data-hf aria-label="Listem">${isF?IK:IA}</button></div><div class="dots">${hs.map((z,n)=>`<button data-hd="${n}" aria-label="${n+1}"${n==hi?' class="on"':''}></button>`).join('')}</div>`;
-const u=bgFor(x,d);if(u!==null&&u!==hcur){hcur=u;hbg(u)}};
+const u=bgFor(x,d,1);if(u!==null&&u!==hcur){hcur=u;hbg(u)}};
 hcur='';fill(ic[k],dc[k]);info(x).then(d=>{if(seq!=hseq)return;fill(d,dc[k]);if(d&&d.tid)full(x,d).then(f=>{if(seq==hseq&&f)fill(d,f)})})}
 function first(){if(carT==tab)return;const r=rows.find(r=>tabOf(r)==tab&&r.items&&r.items.length);if(!r){hs=[];hi=0;slide();return}carT=tab;hs=r.items.slice(0,6);hs.forEach(x=>reg[K(x)]=x);hi=0;slide()}
 (()=>{const f=()=>{hcur='';if(hs.length)slide()};mqP.addEventListener?mqP.addEventListener('change',f):mqP.addListener(f)})();
@@ -258,6 +260,8 @@ async function info(x){const k=K(x);if(k in ic)return ic[k];let d=null;
 if(cfg.tmdb&&/^tt/.test(x.id)){try{const f=await G('https://api.themoviedb.org/3/find/'+x.id.split(':')[0]+'?external_source=imdb_id&language=tr-TR&api_key='+cfg.tmdb),m=f.movie_results[0]||f.tv_results[0];
 if(m){d={tt:f.movie_results[0]?'movie':'tv',tid:m.id,ov:m.overview,r:m.vote_average,y:(m.release_date||m.first_air_date||'').slice(0,4),bd:m.backdrop_path,pp:m.poster_path};
 if(cfg.omdb){try{const o=await G('https://www.omdbapi.com/?i='+x.id+'&apikey='+cfg.omdb);if(o.imdbRating&&o.imdbRating!='N/A')d.imdb=o.imdbRating}catch(e){}}}}catch(e){}}
+else if(cfg.tmdb&&/^tmdb:(\d+)/.test(x.id)){try{const tid=x.id.match(/^tmdb:(\d+)/)[1],tt=x.type=='series'?'tv':'movie',m=await G('https://api.themoviedb.org/3/'+tt+'/'+tid+'?language=tr-TR&api_key='+cfg.tmdb);
+if(m&&m.id){d={tt,tid:m.id,ov:m.overview,r:m.vote_average,y:(m.release_date||m.first_air_date||'').slice(0,4),bd:m.backdrop_path,pp:m.poster_path}}}catch(e){}}
 ic[k]=d;return d}
 const dc={};let rc=[];
 const fmt=m=>m?(m>=60?Math.floor(m/60)+'s ':'')+(m%60?m%60+'dk':''):'';
@@ -354,8 +358,6 @@ else if(e.target.closest('#hero')&&hs[hi])openD(K(hs[hi]),hs.map(K));
 else if(g){const s=$('#r'+g.dataset.g);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(t){tab=t.dataset.t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));draw();cur=null;first()}});
 $('#bs').onclick=search;$('#bg').onclick=settings;
-/* Ana ekran uygulamasında üst çubuk düşük çözünürlükte kalırsa yeniden çizdirir */
-(()=>{const kick=()=>{const t=$('#top');t.style.transform='translateZ(0)';if(scrollY<5){scrollTo(0,1);requestAnimationFrame(()=>scrollTo(0,0))}requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transform=''}))};addEventListener('load',()=>[250,900,2000].forEach(ms=>setTimeout(kick,ms)));addEventListener('pageshow',kick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kick)})();
 load();
 </script>
 </body>
