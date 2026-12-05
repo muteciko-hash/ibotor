@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TorBox">
 <meta name="theme-color" content="#0d0f13">
 <title>TorBox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="apple-touch-icon" href="torbox.png?v=2">
-<link rel="icon" type="image/png" href="torbox.png?v=2">
+<link rel="apple-touch-icon" id="ic">
 <style>
 :root{--bg:#0d0f13;--surf:#161920;--surf2:#1e222b;--bd:#2a2f3a;--ac:#e6b343;--red:#e11d2e;--mut:#8f96a3;--pw:clamp(104px,29vw,150px);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -330,6 +329,7 @@ else if(al)allv(+al.dataset.all);else if(gn)genre(+gn.dataset.gn);else if(e.targ
 else if(g){const s=$('#r'+g.dataset.g);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(t){tab=t.dataset.t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));draw();cur=null;first()}});
 $('#bs').onclick=search;$('#bg').onclick=settings;
+(()=>{const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d');g.fillStyle='#0d0f13';g.fillRect(0,0,180,180);g.fillStyle='#e6b343';g.beginPath();g.moveTo(65,45);g.lineTo(140,90);g.lineTo(65,135);g.fill();$('#ic').href=c.toDataURL()})();
 load();
 </script>
 </body>
