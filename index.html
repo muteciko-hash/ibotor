@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="TorBox">
 <meta name="theme-color" content="#0d0f13">
 <title>TorBox</title>
@@ -36,14 +36,14 @@ button{cursor:pointer;border:0;background:none;padding:0}
 #top .ib svg{stroke:#cfd5e0;width:19px;height:19px}
 
 /* Hero Alanı */
-#hero{position:relative;display:flex;align-items:flex-end;overflow:hidden;margin-top:-64px;min-height:clamp(430px,66vh,620px);padding:0;background:var(--bg);touch-action:pan-y}
+#hero{position:relative;display:flex;align-items:flex-end;overflow:hidden;margin-top:calc(-64px - env(safe-area-inset-top));min-height:clamp(450px,68vh,640px);padding-top:env(safe-area-inset-top);background:var(--bg);touch-action:pan-y}
 #hero .hb{position:absolute;inset:0;background:#111 center top/cover;animation:fi .45s}
 @keyframes fi{from{opacity:0}to{opacity:1}}
 #hero .hg{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 5%,rgba(13,15,19,.68) 42%,rgba(13,15,19,.12) 78%),linear-gradient(to bottom,rgba(13,15,19,.65),rgba(13,15,19,0) 24%)}
 #hc{position:static;width:100%;padding:0 16px 18px;display:flex;flex-direction:column;gap:8px}
 #hc>*{position:relative;z-index:1}
 #hc h1{margin:0;font-size:clamp(28px,8vw,46px);line-height:1.06;font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(0,0,0,.65)}
-h3{margin:4px 0 12px;font-size:18px;padding-right:52px}
+h3{margin:4px 0 14px;font-size:18px;padding-right:52px;min-height:36px;display:flex;align-items:center}
 .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#9ca3af;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 .pill{font-weight:800;color:#14110a;background:#f5c518;border-radius:6px;padding:3px 9px;letter-spacing:.02em}
 .pill.t{background:#01b4e4;color:#fff}
@@ -82,7 +82,7 @@ h3{margin:4px 0 12px;font-size:18px;padding-right:52px}
 
 /* Bölümler ve Posterler */
 h2{margin:0 16px 10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
-section{margin:18px 0;scroll-margin-top:64px}
+section{margin:18px 0;scroll-margin-top:calc(env(safe-area-inset-top) + 64px)}
 .sh{display:flex;justify-content:space-between;align-items:center}
 .sh button{color:var(--mut);font-size:13px;font-weight:600;min-height:32px;padding:0 4px}
 .strip{scroll-snap-type:x proximity;gap:10px}
@@ -95,16 +95,22 @@ section{margin:18px 0;scroll-margin-top:64px}
 .m{color:var(--mut);padding:10px 0}
 #rows .m{padding:12px 16px}
 
+/* Tam Ekran Liste Izgarası (2 Sütun Tam Oturma) */
+.grid-all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;padding:0}
+.grid-all .p{width:100%;scroll-snap-align:none}
+@media(min-width:540px){.grid-all{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:768px){.grid-all{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 /* Alt Paneller / Ayarlar / Arama */
 #sh,#sh2{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:flex-end}
 #sh2{z-index:58}
 #sh.on,#sh2.on{display:flex}
 #shc,#shc2{width:100%;max-height:88vh;overflow:auto;background:var(--bg);border-top:1px solid var(--bd);border-radius:18px 18px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 20px)}
 #sh.full,#sh2.full{align-items:stretch}
-#sh.full #shc,#sh2.full #shc2{max-height:none;border-radius:0;border-top:0;padding-top:calc(env(safe-area-inset-top) + 12px)}
-.x,.bk{width:40px;height:40px;border-radius:10px;background:var(--surf2);border:1px solid var(--bd);font-size:18px;display:grid;place-items:center}
-.x{margin:0 0 -40px auto}
-.bk{position:absolute;z-index:1;left:12px;top:calc(env(safe-area-inset-top) + 10px);font-size:24px;line-height:1}
+#sh.full #shc,#sh2.full #shc2{max-height:none;height:100%;border-radius:0;border-top:0;padding-top:calc(env(safe-area-inset-top) + 12px)}
+.x,.bk{width:40px;height:40px;border-radius:10px;background:rgba(30,34,43,.85);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--bd);font-size:18px;display:grid;place-items:center}
+.x{margin:0 0 -40px auto;position:relative;z-index:2}
+.bk{position:fixed;z-index:60;left:14px;top:calc(env(safe-area-inset-top) + 10px);font-size:24px;line-height:1}
 label{display:block;margin:0 0 12px;color:var(--mut);font-size:13px;font-weight:500}
 input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--surf);font-size:15px}
 .src{display:flex;flex-direction:column;gap:8px;padding:12px;margin-bottom:8px;border-radius:12px;background:var(--surf);border:1px solid var(--bd)}
@@ -122,11 +128,11 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 #sc{margin-bottom:6px}
 #sb2 button{margin-left:10px;height:32px;padding:0 12px;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;color:#fff;font-size:13px}
 
-/* Detay Sayfası */
+/* Detay Sayfası (Tam Ekran) */
 #dt{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none}
 #dt.on{display:block}
-.dh{position:relative;display:flex;align-items:flex-end;height:clamp(440px,72vh,660px);background:#111 center top/cover}
-.dh:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 3%,rgba(13,15,19,.58) 42%,rgba(13,15,19,.1) 78%)}
+.dh{position:relative;display:flex;align-items:flex-end;height:clamp(460px,74vh,680px);padding-top:env(safe-area-inset-top);background:#111 center top/cover}
+.dh:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 3%,rgba(13,15,19,.58) 42%,rgba(13,15,19,.1) 78%),linear-gradient(to bottom,rgba(13,15,19,.45),rgba(13,15,19,0) 20%)}
 .di{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:100%;padding:0 16px 18px}
 .dl{display:flex;flex-direction:column;gap:12px}.dl h1{margin:0;font-size:clamp(28px,8vw,44px);font-weight:800}
 .dl .bt{flex-wrap:wrap}
@@ -187,7 +193,7 @@ addEventListener('popstate',()=>{if(on('#sh2'))hide('#sh2');else if(on('#dt')){d
 function strip(a){return a.map(x=>{reg[K(x)]=x;return`<button class="p${cur&&K(cur)==K(x)?' sel':''}" data-k="${E(K(x))}" aria-label="${E(x.name)}"><img loading="lazy" src="${E(x.poster)}" alt="${E(x.name)}">${x.d?`<i class="pg" style="width:${Math.min(100,x.t/x.d*100)}%"></i>`:''}</button>`}).join('')}
 const GN=[['Aksiyon','Action'],['Macera','Adventure'],['Animasyon','Animation'],['Komedi','Comedy'],['Suç','Crime'],['Belgesel','Documentary'],['Dram','Drama'],['Aile','Family'],['Fantastik','Fantasy'],['Korku','Horror'],['Gizem','Mystery'],['Romantik','Romance'],['Bilim Kurgu','Sci-Fi'],['Gerilim','Thriller'],['Savaş','War']];
 function genre(i){const g=GN[i],ty=tab;let sk=0;
-sheet('<h3>'+E(g[0])+'</h3><div class="strip" id="gl" style="flex-wrap:wrap;overflow:visible;padding:0"></div><p class="m" id="gm">Yükleniyor…</p><button class="b" id="gx" style="display:none;width:100%;margin-top:14px">Daha fazla</button>',1);
+sheet('<h3>'+E(g[0])+'</h3><div class="grid-all" id="gl"></div><p class="m" id="gm">Yükleniyor…</p><button class="b" id="gx" style="display:none;width:100%;margin-top:14px">Daha fazla</button>',1);
 const more=async()=>{try{const d=await G('https://v3-cinemeta.strem.io/catalog/'+ty+'/top/genre='+encodeURIComponent(g[1])+(sk?'&skip='+sk:'')+'.json'),a=d.metas||[];sk+=a.length;const m=a.filter(x=>x.poster);$('#gl').insertAdjacentHTML('beforeend',strip(m));$('#gm').textContent=sk?'':'Sonuç yok.';$('#gx').style.display=a.length?'flex':'none'}catch(e){$('#gm').textContent='Yüklenemedi: '+e.message}};
 $('#gx').onclick=more;SC.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k)};more()}
 function mvT(){const b=document.querySelector('.tab.on'),t=$('#thumb');if(!b||!t||b.hidden)return;t.style.width=b.offsetWidth+'px';t.style.transform='translateX('+b.offsetLeft+'px)'}
@@ -222,7 +228,7 @@ const u=bgOf(d);if(u!==hcur){hcur=u;hbg(u)}};
 hcur='';fill(ic[k],dc[k]);info(x).then(d=>{if(seq!=hseq)return;fill(d,dc[k]);if(d&&d.tid)full(x,d).then(f=>{if(seq==hseq&&f)fill(d,f)})})}
 function first(){if(carT==tab)return;const r=rows.find(r=>tabOf(r.c)==tab&&r.items&&r.items.length);if(!r){hs=[];hi=0;slide();return}carT=tab;hs=r.items.slice(0,6);hs.forEach(x=>reg[K(x)]=x);hi=0;slide()}
 (()=>{let tx=0,ty=0;const H=$('#hero');H.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});H.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5&&hs.length){hi=(hi+(dx<0?1:hs.length-1))%hs.length;slide()}},{passive:true})})();
-function allv(i){const r=rows[i];sheet('<h3>'+E(r.c.name)+'</h3><div class="strip" style="flex-wrap:wrap;overflow:visible;padding:0">'+strip(r.items||[])+'</div>',1);SC.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k)}}
+function allv(i){const r=rows[i];sheet('<h3>'+E(r.c.name)+'</h3><div class="grid-all">'+strip(r.items||[])+'</div>',1);SC.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k)}}
 const rate=(x,d)=>{const v=d&&d.imdb||x.imdbRating;if(v)return['IMDb',v];if(d&&d.r)return['TMDB',d.r.toFixed(1)]}
 async function info(x){const k=K(x);if(k in ic)return ic[k];let d=null;
 if(cfg.tmdb&&/^tt/.test(x.id)){try{const f=await G('https://api.themoviedb.org/3/find/'+x.id.split(':')[0]+'?external_source=imdb_id&language=tr-TR&api_key='+cfg.tmdb),m=f.movie_results[0]||f.tv_results[0];
@@ -238,7 +244,7 @@ const ok=()=>dstack[dstack.length-1]==k;
 const paint=(d,f)=>{const bg=d&&d.bd?'https://image.tmdb.org/t/p/w1280'+d.bd:(x.background||x.poster||''),r=rate(x,d)||[],isF=fav.some(h=>K(h)==k),se=x.type=='series',run=f?fmt(se?(f.episode_run_time||[])[0]:f.runtime):'',g=f?(f.genres||[]).slice(0,3).map(z=>z.name).join(', '):'',c=f&&f.credits?f.credits.cast.slice(0,8).map(z=>z.name).join(', '):'',ovt=(d&&d.ov)||x.description||'Özet bulunamadı.',tabs=(se?[['e','Bölümler']]:[]).concat([['r','Benzer yapımlar'],['a','Hakkında']]);
 if(!tabs.some(t=>t[0]==dtab))dtab=tabs[0][0];
 const hd=p=>p==dtab?'':' hidden';
-el.innerHTML=`<div class="dh" style="background-image:url('${E(bg)}')"><button class="bk" onclick="history.back()" aria-label="Geri">‹</button><div class="di"><div class="dl"><h1>${E(x.name)}</h1><div class="bt"><button class="b p1" id="dp">${se?ID+' Bölümler':IP+' Oynat'}</button><button class="b ic" id="df" aria-label="Listem">${isF?IK:IA}</button><button class="b ic" id="dsh" aria-label="Paylaş">${ISH}</button>${f&&trailerKey(f)?`<button class="b p1" data-ht="${E(trailerKey(f))}">${IP} Fragman</button>`:''}</div></div><div class="dq"><div class="meta">${g?'<span>'+E(g)+'</span>':''}${se&&f&&f.number_of_seasons?'<span>'+f.number_of_seasons+' sezon</span>':''}<span>${E((d&&d.y)||x.releaseInfo||x.year||'')}</span>${run?'<span>'+run+'</span>':''}${r[1]?`<span class="pill${r[0]=='TMDB'?' t':''}">${r[0]} ${String(r[1]).replace('.',',')}</span>`:''}</div><p class="ov">${E(ovt)}</p>${c?'<p class="cast">Oyuncular: '+E(c)+'</p>':''}</div></div></div><div class="db"><div class="tabs">${tabs.map(t=>`<button class="tb${t[0]==dtab?' on':''}" data-tb="${t[0]}">${t[1]}</button>`).join('')}</div>${se?'<div class="pane" data-p="e"'+hd('e')+'><div id="de"></div></div>':''}<div class="pane" data-p="r"${hd('r')}><div id="dr"></div></div><div class="pane" data-p="a"${hd('a')}><p class="ovf">${E(ovt)}</p>${c?'<p class="cast" style="margin-top:12px">Oyuncular: '+E(c)+'</p>':''}</div></div>`;
+el.innerHTML=`<button class="bk" onclick="history.back()" aria-label="Geri">‹</button><div class="dh" style="background-image:url('${E(bg)}')"><div class="di"><div class="dl"><h1>${E(x.name)}</h1><div class="bt"><button class="b p1" id="dp">${se?ID+' Bölümler':IP+' Oynat'}</button><button class="b ic" id="df" aria-label="Listem">${isF?IK:IA}</button><button class="b ic" id="dsh" aria-label="Paylaş">${ISH}</button>${f&&trailerKey(f)?`<button class="b p1" data-ht="${E(trailerKey(f))}">${IP} Fragman</button>`:''}</div></div><div class="dq"><div class="meta">${g?'<span>'+E(g)+'</span>':''}${se&&f&&f.number_of_seasons?'<span>'+f.number_of_seasons+' sezon</span>':''}<span>${E((d&&d.y)||x.releaseInfo||x.year||'')}</span>${run?'<span>'+run+'</span>':''}${r[1]?`<span class="pill${r[0]=='TMDB'?' t':''}">${r[0]} ${String(r[1]).replace('.',',')}</span>`:''}</div><p class="ov">${E(ovt)}</p>${c?'<p class="cast">Oyuncular: '+E(c)+'</p>':''}</div></div></div><div class="db"><div class="tabs">${tabs.map(t=>`<button class="tb${t[0]==dtab?' on':''}" data-tb="${t[0]}">${t[1]}</button>`).join('')}</div>${se?'<div class="pane" data-p="e"'+hd('e')+'><div id="de"></div></div>':''}<div class="pane" data-p="r"${hd('r')}><div id="dr"></div></div><div class="pane" data-p="a"${hd('a')}><p class="ovf">${E(ovt)}</p>${c?'<p class="cast" style="margin-top:12px">Oyuncular: '+E(c)+'</p>':''}</div></div>`;
 if(f){rc=(f.recommendations&&f.recommendations.results||[]).filter(z=>z.poster_path).slice(0,15);$('#dr').innerHTML=rc.length?'<div class="strip" style="padding:0">'+rc.map((z,i)=>`<button class="p" data-r="${i}"><img loading="lazy" src="https://image.tmdb.org/t/p/w342${z.poster_path}" alt="${E(z.title||z.name)}"></button>`).join('')+'</div>':'<p class="m">Öneri bulunamadı.</p>'}else $('#dr').innerHTML='<p class="m">'+(cfg.tmdb?'Yükleniyor…':'Öneriler için Ayarlar’a TMDB anahtarı ekle.')+'</p>'};
 paint(ic[k]);const d=await info(x);if(!ok())return;paint(d);
 if(d&&d.tid){const f=await full(x,d);if(!ok()||!f)return;paint(d,f);if(x.type=='series')loadEps(x,d,f)}
@@ -307,7 +313,7 @@ o.innerHTML=h};
 $('#bk1').onclick=()=>{rd();const t=JSON.stringify(cfg);navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı'),()=>prompt('Kopyala',t))};
 $('#bk2').onclick=()=>{const t=prompt('Kopyaladığın ayarları yapıştır');if(!t)return;try{const o=JSON.parse(t);if(typeof o!='object'||!o)throw 0;cfg=Object.assign(cfg,o);W('cfg',cfg);settings();toast('Ayarlar yüklendi')}catch(e){toast('Geçersiz ayar')}};
 $('#cl').onclick=()=>{if(confirm('Anahtarlar ve geçmiş bu telefondan silinsin mi?')){L.clear();location.reload()}}}
-function search(){sheet('<input id="q" type="search" placeholder="Film veya dizi ara" style="width:calc(100% - 52px)"><div id="qr" class="strip" style="flex-wrap:wrap;overflow:visible;padding:14px 0"></div>',1);let t;
+function search(){sheet('<input id="q" type="search" placeholder="Film veya dizi ara" style="width:calc(100% - 52px)"><div id="qr" class="grid-all" style="padding:14px 0"></div>',1);let t;
 $('#q').oninput=e=>{clearTimeout(t);t=setTimeout(async()=>{const q=e.target.value.trim();if(q.length<2)return;
 const r=await Promise.all(['movie','series'].map(ty=>G('https://v3-cinemeta.strem.io/catalog/'+ty+'/top/search='+encodeURIComponent(q)+'.json').catch(()=>({metas:[]}))));
 const m=[].concat(r[0].metas||[],r[1].metas||[]).filter(x=>x.poster).slice(0,30);$('#qr').innerHTML=m.length?strip(m):'<p class="m">Sonuç yok.</p>'},400)};
