@@ -354,6 +354,8 @@ else if(e.target.closest('#hero')&&hs[hi])openD(K(hs[hi]),hs.map(K));
 else if(g){const s=$('#r'+g.dataset.g);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(t){tab=t.dataset.t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));draw();cur=null;first()}});
 $('#bs').onclick=search;$('#bg').onclick=settings;
+/* Ana ekran uygulamasında üst çubuk düşük çözünürlükte kalırsa yeniden çizdirir */
+(()=>{const kick=()=>{const t=$('#top');t.style.transform='translateZ(0)';requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transform=''}))};addEventListener('load',()=>setTimeout(kick,250));addEventListener('pageshow',kick);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(kick)})();
 load();
 </script>
 </body>
