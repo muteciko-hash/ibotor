@@ -18,20 +18,20 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;min-height:100vh;min-height:100dvh;background:var(--bg);color:#f3f4f6;font:15px/1.42 "Plus Jakarta Sans",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow-x:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;padding:0}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-appearance:none;appearance:none}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 
-#top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;height:calc(env(safe-area-inset-top) + 56px);padding:env(safe-area-inset-top) 14px 0 16px;background:#0d0f13;backdrop-filter:none;-webkit-backdrop-filter:none}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:8px;height:calc(env(safe-area-inset-top) + 56px);padding:env(safe-area-inset-top) 14px 0 16px;background:#0d0f13;border-bottom:1px solid #1a1e27;backdrop-filter:none;-webkit-backdrop-filter:none}
 #top .logo{display:flex;align-items:center;font-size:21px;font-weight:800;letter-spacing:-.02em;color:#fff;margin-right:4px;line-height:1}
 #top .logo span{color:var(--red)}
 @media(max-width:420px){body.th #top .logo{display:none}}
 
-#seg{position:relative;display:flex;align-items:center;height:40px;padding:3px;border-radius:11px;background:#14171d;border:1px solid #2a2f3a;box-shadow:none;filter:none}
-#thumb{position:absolute;top:3px;bottom:3px;left:0;width:56px;border-radius:8px;background:#262b36;box-shadow:none;transition:transform .25s,width .25s}
+#seg{position:relative;display:flex;align-items:center;height:40px;padding:3px;border-radius:11px;background:#0d0f13;border:1px solid #3a4150;box-shadow:none;filter:none}
+#thumb{position:absolute;top:3px;bottom:3px;left:0;width:56px;border-radius:8px;background:#1d222c;border:1px solid #4a5163;box-shadow:none;transition:none}
 .tab{position:relative;z-index:1;height:32px;padding:0 15px;margin:0;border:0;border-radius:8px;background:none;color:#7c8493;font-weight:600;font-size:14px}
 .tab.on{color:#fff}
 
-.ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#161a21;border:1px solid #2e3440;box-shadow:none;filter:none}
+.ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#0d0f13;border:1px solid #3a4150;box-shadow:none;filter:none}
 #top .ib svg{stroke:#cfd5e0;width:19px;height:19px}
 
 #hero{position:relative;display:flex;align-items:flex-end;overflow:hidden;margin-top:0;min-height:clamp(480px,72vh,680px);padding-top:calc(env(safe-area-inset-top) + 64px);background:var(--bg);touch-action:pan-y}
@@ -65,7 +65,7 @@ h3{margin:4px 0 14px;font-size:18px;padding-right:52px;min-height:36px;display:f
 .dots .on{background:#fff}
 .arr{position:absolute;z-index:2;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:10px;background:rgba(13,15,19,.75);border:1px solid var(--bd);color:#fff;font-size:22px}.arr.l{left:8px}.arr.r{right:8px}
 @media(orientation:portrait){.arr{display:none}}
-@media(orientation:landscape) and (max-height:520px){:root{--pw:clamp(84px,14vw,130px)}#hero{min-height:100vh;min-height:100dvh}#hc{max-width:58%;padding:0 24px 22px calc(env(safe-area-inset-left) + 24px)}.arr.l{left:calc(env(safe-area-inset-left) + 8px)}}
+@media(orientation:landscape) and (max-height:520px){:root{--pw:clamp(84px,14vw,130px)}#hero{min-height:100vh;min-height:100dvh}#hc{max-width:62%;gap:6px;padding:0 24px 18px calc(env(safe-area-inset-left) + 24px)}#hc h1{font-size:30px}#hc .ov{-webkit-line-clamp:2;font-size:13px}#hc .cast{display:none}.dots{margin-top:2px}.arr.l{left:auto;right:calc(env(safe-area-inset-right) + 56px)}.arr.r{right:calc(env(safe-area-inset-right) + 8px)}}
 
 .chips,.strip{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar,.strip::-webkit-scrollbar{display:none}
@@ -139,7 +139,7 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 .et{display:flex;flex-direction:column;gap:2px;min-width:0}.et b{font-size:14px}.ep .et small{margin-left:0;color:var(--mut);font-size:12px}
 .ovf{margin:0;color:#e5e7eb;font-size:14px}
 .sw-ind{position:fixed;top:calc(env(safe-area-inset-top) + 18px);right:16px;z-index:60;background:rgba(22,25,32,.92);border:1px solid var(--bd);color:var(--mut);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:8px;pointer-events:none}
-@media(orientation:landscape) and (max-height:520px){.dh{min-height:100vh;min-height:100dvh}.di{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:28px;width:100%;padding:0 24px 22px calc(env(safe-area-inset-left) + 24px)}.dl{width:40%;flex:none}.dq{flex:1;min-width:0}.db{padding:8px 24px 30px}}
+@media(orientation:landscape) and (max-height:520px){.dl h1{font-size:30px}.dq .ov{-webkit-line-clamp:3}.dh{min-height:100vh;min-height:100dvh}.di{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:28px;width:100%;padding:0 24px 22px calc(env(safe-area-inset-left) + 24px)}.dl{width:40%;flex:none}.dq{flex:1;min-width:0}.db{padding:8px 24px 30px}}
 
 #tt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:70;background:var(--surf2);border:1px solid var(--bd);padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;display:none}
 .b,.tab,.chips button,.ib,.x,.bk,.dots button,.sa button{transition:transform .12s}
@@ -193,7 +193,7 @@ $('#gx').onclick=more;
 sc.onclick=e=>{const p=e.target.closest('.p');if(p)openD(p.dataset.k,items.map(K))};
 sc.onscroll=()=>{if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-700)more()};
 more()}
-function mvT(){const b=document.querySelector('.tab.on'),t=$('#thumb');if(!b||!t||b.hidden)return;t.style.width=b.offsetWidth+'px';t.style.transform='translateX('+b.offsetLeft+'px)'}
+function mvT(){const b=document.querySelector('.tab.on'),t=$('#thumb');if(!b||!t||b.hidden)return;t.style.width=Math.round(b.offsetWidth)+'px';t.style.transform='translateX('+Math.round(b.offsetLeft)+'px)'}
 addEventListener('resize',mvT);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mvT);
 
 /* Liste hangi sekmede görünecek: önce içindeki yapımların gerçek türüne bakılır */
