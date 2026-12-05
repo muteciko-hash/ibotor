@@ -163,7 +163,7 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 const $=s=>document.querySelector(s),L=localStorage;
 const J=(k,d)=>{try{return JSON.parse(L.getItem(k))||d}catch(e){return d}};
 const W=(k,v)=>{try{L.setItem(k,JSON.stringify(v))}catch(e){}};
-let cfg=Object.assign({tmdb:'',omdb:'',cat:'',src:'',sub:'',vsub:'1',player:'vlc'},J('cfg',{})),hist=J('hist',[]),fav=J('fav',[]),tab='movie',rows=[],cur=null;
+let cfg=Object.assign({tmdb:'',omdb:'',cat:'',src:'',sub:'',vsub:'1',player:'vlc',auto:'1'},J('cfg',{})),hist=J('hist',[]),fav=J('fav',[]),tab='movie',rows=[],cur=null;
 const reg={},ic={},RL=['','SD','720p','1080p','4K'];
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const B=u=>u.trim().replace(/^stremio:\/\//,'https://').replace(/\/manifest\.json.*$/,'').replace(/\/+$/,'');
@@ -203,11 +203,24 @@ const TM=t=>t=='movie'?'movie':t=='series'?'series':'other';
 const tabOf=r=>r.t||TM(r.c.type);
 const guess=a=>{let m=0,s=0;(a||[]).forEach(x=>{if(x.type=='movie')m++;else if(x.type=='series')s++});return m+s==0?null:(s>m?'series':'movie')};
 
+/* Afiş indirme: afişler telefonda saklanır, sw.js bunları internetsiz de gösterir */
+const PC='posters-v1';let dlBusy=false;
+const dlMsg=t=>{const e=$('#pi');if(e)e.textContent=t};
+function posterUrls(){const s=new Set();rows.forEach(r=>(r.items||[]).forEach(x=>{if(x.poster)s.add(pc(x.poster))}));fav.concat(hist).forEach(x=>{if(x.poster)s.add(pc(x.poster))});return[...s]}
+async function dlInfo(){if(!('caches' in window)){dlMsg('Bu tarayıcı afiş saklamayı desteklemiyor');return}try{const c=await caches.open(PC),k=await c.keys();let mb='';if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();mb=' · uygulama toplamı yaklaşık '+Math.round((e.usage||0)/1048576)+' MB'}const sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'':' (uygulamayı bir kez kapatıp açınca devreye girer)';dlMsg(k.length+' afiş kayıtlı'+mb+sw)}catch(e){dlMsg('')}}
+async function dlPosters(silent){if(dlBusy||!('caches' in window))return;dlBusy=true;
+try{const c=await caches.open(PC),have=new Set((await c.keys()).map(r=>r.url)),todo=posterUrls().filter(u=>!have.has(new URL(u,location.href).href));
+if(!todo.length){dlMsg('Yeni afiş yok, hepsi indirilmiş');dlInfo();dlBusy=false;return}
+let n=0,fail=0;const tot=todo.length;if(!silent)dlMsg('İndiriliyor: 0 / '+tot);
+await pool(todo.map(u=>async()=>{try{let r;try{r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0}catch(e){r=await fetch(u,{mode:'no-cors'})}await c.put(u,r)}catch(e){fail++}n++;if(n%8==0||n==tot)dlMsg('İndiriliyor: '+n+' / '+tot)}),silent?2:4);
+dlMsg('Bitti: '+(tot-fail)+' afiş indirildi'+(fail?', '+fail+' tanesi olmadı':''));setTimeout(dlInfo,1500)}catch(e){dlMsg('İndirme durdu: '+e.message)}
+dlBusy=false}
 function draw(){const v=rows.map((r,i)=>[r,i]).filter(a=>tabOf(a[0])==tab),sec=(t,a)=>a.length?`<section><h2>${t}</h2><div class="strip">${strip(a)}</div></section>`:'';
 $('#chips').innerHTML=v.map(a=>`<button data-g="${a[1]}">${E(a[0].c.name)}</button>`).join('');
 $('#tabo').hidden=!rows.some(r=>tabOf(r)=='other');document.body.classList.toggle('th',!$('#tabo').hidden);setTimeout(mvT,0);
 $('#gen').innerHTML=GN.map((g,i)=>`<button data-gn="${i}">${g[0]}</button>`).join('');
-$('#rows').innerHTML=sec('Devam et',hist.filter(x=>x.type==tab))+sec('Listem',fav.filter(x=>x.type==tab))+v.map(a=>`<section id="r${a[1]}"><h2 class="sh">${E(a[0].c.name)}<button data-all="${a[1]}">Tümü ›</button></h2><div class="strip" id="s${a[1]}">${a[0].items?strip(a[0].items.slice(0,24)):'<i class="sk"></i>'.repeat(5)}</div></section>`).join('')||'<p class="m">Liste yok.</p>'}
+$('#rows').innerHTML=sec('Devam et',hist.filter(x=>x.type==tab))+sec('Listem',fav.filter(x=>x.type==tab))+v.map(a=>`<section id="r${a[1]}"><h2 class="sh">${E(a[0].c.name)}<button data-all="${a[1]}">Tümü ›</button></h2><div class="strip" id="s${a[1]}">${a[0].items?strip(a[0].items.slice(0,a[0]._n||PN)):'<i class="sk"></i>'.repeat(5)}</div></section>`).join('')||'<p class="m">Liste yok.</p>'}
+const PN=40;
 const redraw=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(draw,250)}})();
 const pool=async(f,n)=>{let i=0;await Promise.all(Array(n).fill(0).map(async()=>{while(i<f.length)await f[i++]()}))};
 async function load(){if(!cfg.cat){settings();return}
@@ -219,8 +232,8 @@ rows=(m.catalogs||[]).filter(c=>c.type&&xs(c)!==null).slice(0,80).map(c=>{const 
 draw();first();
 pool(rows.map((r,i)=>[r,i]).sort((x,y)=>(tabOf(x[0])==tab?0:1)-(tabOf(y[0])==tab?0:1)).map(([r,i])=>async()=>{const was=tabOf(r);
 try{const d=await G(b+'/catalog/'+r.c.type+'/'+encodeURIComponent(r.c.id)+(r.c._x?'/'+r.c._x:'')+'.json'),a=d.metas||[];r.raw=a.length;r.items=a.filter(x=>x.poster).map(x=>{x.type=x.type||r.c.type;return x});const g=guess(r.items);if(g)r.t=g}catch(e){r.items=r.items||[]}
-if(tabOf(r)!=was)redraw();else{const s=$('#s'+i);if(s)s.innerHTML=r.items.length?strip(r.items.slice(0,24)):'<p class="m">Boş</p>'}
-first()}),6).then(()=>W(ck,rows.map(r=>({c:r.c,t:r.t,items:(r.items||[]).slice(0,30).map(x=>({id:x.id,type:x.type,name:x.name,poster:x.poster,background:x.background,releaseInfo:x.releaseInfo,year:x.year,imdbRating:x.imdbRating,description:(x.description||'').slice(0,200)}))}))))}
+if(tabOf(r)!=was)redraw();else{const s=$('#s'+i);if(s)s.innerHTML=r.items.length?strip(r.items.slice(0,r._n||PN)):'<p class="m">Boş</p>'}
+first()}),6).then(()=>W(ck,rows.map(r=>({c:r.c,t:r.t,items:(r.items||[]).slice(0,30).map(x=>({id:x.id,type:x.type,name:x.name,poster:x.poster,background:x.background,releaseInfo:x.releaseInfo,year:x.year,imdbRating:x.imdbRating,description:(x.description||'').slice(0,200)}))})))).then(()=>{if(cfg.auto!='0')setTimeout(()=>dlPosters(true),2500)})}
 catch(e){if(rows.length)toast('Güncellenemedi, kayıtlı listeler gösteriliyor');else $('#rows').innerHTML='<p class="m">Listeler alınamadı: '+E(e.message)+'. Ayarlar’dan bağlantıyı kontrol et.</p>'}}
 let carT='';
 let hs=[],hi=0,hseq=0,hcur='',bgq=0;
@@ -334,8 +347,11 @@ function settings(){sheet(`<h3>Ayarlar</h3>
 <label>Altyazı eklentileri (OpenSubtitles gibi, her satıra bir bağlantı)<textarea id="f6" rows="3" autocapitalize="off" spellcheck="false">${E(cfg.sub)}</textarea></label>
 <label>Oynatıcıya altyazı gönder (VLC ve Infuse, altyazı eklentisi ekliyse)<select id="f7"><option value="1"${cfg.vsub!='0'?' selected':''}>Açık</option><option value="0"${cfg.vsub=='0'?' selected':''}>Kapalı</option></select></label>
 <label>Oynatıcı<select id="f5">${[['vlc','VLC'],['infuse','Infuse'],['nplayer','nPlayer']].map(p=>`<option value="${p[0]}"${cfg.player==p[0]?' selected':''}>${p[1]}</option>`).join('')}</select></label>
+<label>Yeni afişleri otomatik indir (uygulama açıkken arka planda)<select id="f8"><option value="1"${cfg.auto!='0'?' selected':''}>Açık</option><option value="0"${cfg.auto=='0'?' selected':''}>Kapalı</option></select></label>
+<div class="bt"><button class="b" id="pd">Afişleri indir</button><button class="b" id="px">Afişleri sil</button></div><div id="pi" class="m"></div>
 <div class="bt"><button class="b p1" id="sv">Kaydet</button><button class="b" id="ts">Test et</button></div><div id="tr" class="m"></div><p class="m" style="margin-top:14px">Yedek, anahtarlarını da içerir. Kimseyle paylaşma.</p><div class="bt"><button class="b" id="bk1">Ayarları kopyala</button><button class="b" id="bk2">Ayarları yapıştır</button></div><button class="b" id="cl" style="width:100%;margin-top:14px">Tüm bilgileri sil</button>`,1);
-const rd=()=>{cfg={cat:$('#f1').value.trim(),tmdb:$('#f2').value.trim(),omdb:$('#f3').value.trim(),src:$('#f4').value.trim(),sub:$('#f6').value.trim(),vsub:$('#f7').value,player:$('#f5').value};W('cfg',cfg)};
+const rd=()=>{cfg={cat:$('#f1').value.trim(),tmdb:$('#f2').value.trim(),omdb:$('#f3').value.trim(),src:$('#f4').value.trim(),sub:$('#f6').value.trim(),vsub:$('#f7').value,player:$('#f5').value,auto:$('#f8').value};W('cfg',cfg)};
+$('#pd').onclick=()=>{dlPosters(false)};$('#px').onclick=async()=>{if(confirm('İndirilen afişler silinsin mi?')){try{await caches.delete(PC)}catch(e){}dlInfo()}};dlInfo();
 $('#sv').onclick=()=>{rd();Object.keys(ic).forEach(k=>delete ic[k]);Object.keys(dc).forEach(k=>delete dc[k]);closeS();cur=null;setTimeout(load,200)};
 $('#ts').onclick=async()=>{rd();const o=$('#tr');o.innerHTML='Test ediliyor…';let h='';
 const t=async(n,f)=>{try{h+='✓ '+E(n)+(await f()||'')+'<br>'}catch(e){h+='✕ '+E(n)+': '+E(e.message)+'<br>'}o.innerHTML=h};
@@ -359,6 +375,8 @@ else if(e.target.closest('#hero')&&hs[hi])openD(K(hs[hi]),hs.map(K));
 else if(g){const s=$('#r'+g.dataset.g);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(t){tab=t.dataset.t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));draw();cur=null;first()}});
 $('#bs').onclick=search;$('#bg').onclick=settings;
+(()=>{let q=0;$('#rows').addEventListener('scroll',e=>{const s=e.target;if(q||!s.classList||!s.classList.contains('strip'))return;q=1;requestAnimationFrame(()=>{q=0;const m=/^s(\d+)$/.exec(s.id||'');if(!m)return;const r=rows[+m[1]];if(!r||!r.items)return;const n=r._n||PN;if(n>=r.items.length||s.scrollLeft+s.clientWidth<s.scrollWidth-500)return;r._n=n+PN;s.insertAdjacentHTML('beforeend',strip(r.items.slice(n,n+PN)))})},true)})();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 load();
 </script>
 </body>
