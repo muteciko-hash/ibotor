@@ -129,12 +129,12 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 #sc{margin-bottom:6px}
 #sb2 button{margin-left:10px;height:32px;padding:0 12px;background:var(--surf2);border:1px solid var(--bd);border-radius:8px;color:#fff;font-size:13px}
 
-/* Detay Sayfası (Gerçek Tam Ekran + Sağa/Sola Kaydırma) */
+/* Detay Sayfası (%100 Tam Ekran Hero + Benzer Yapımlar Aşağıda) */
 #dt{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:55;background:var(--bg);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none}
 #dt.on{display:block}
-.dh{position:relative;display:flex;align-items:flex-end;width:100%;min-height:84vh;min-height:84dvh;padding-top:env(safe-area-inset-top);background:#111 center top/cover;transition:background-image .25s ease}
+.dh{position:relative;display:flex;align-items:flex-end;width:100%;min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top);background:#111 center top/cover;transition:background-image .25s ease}
 .dh:after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 4%,rgba(13,15,19,.62) 44%,rgba(13,15,19,0) 76%)}
-.di{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:100%;padding:0 16px 18px}
+.di{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px;width:100%;padding:0 16px calc(env(safe-area-inset-bottom) + 26px)}
 .dl{display:flex;flex-direction:column;gap:12px}.dl h1{margin:0;font-size:clamp(28px,8vw,44px);font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.7)}
 .dl .bt{flex-wrap:wrap}
 .dl .bt .p1{flex:none;padding:0 20px}
