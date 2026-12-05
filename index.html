@@ -83,7 +83,7 @@ h2{margin:0 16px 10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
 section{margin:18px 0;scroll-margin-top:var(--tb)}
 .sh{display:flex;justify-content:space-between;align-items:center}
 .sh button{color:var(--mut);font-size:13px;font-weight:600;min-height:32px;padding:0 4px}
-.strip{gap:10px}
+.strip{gap:10px;position:relative}
 .p{position:relative;flex:none;width:var(--pw);aspect-ratio:2/3;border-radius:10px;background:var(--surf);border:1px solid #18181f;outline:2px solid transparent;outline-offset:2px}
 .p.sel{outline-color:var(--ac);transform:translateY(-3px)}
 .p img{width:100%;height:100%;object-fit:cover;display:block;border-radius:9px}
@@ -185,7 +185,7 @@ $('#sh').onclick=e=>{if(e.target.id=='sh')closeS()};
 $('#sh2').onclick=e=>{if(e.target.id=='sh2')closeS()};
 addEventListener('popstate',()=>{if(on('#sh2'))hide('#sh2');else if(on('#dt')){dstack.pop();if(dstack.length)renderD(dstack[dstack.length-1]);else{hide('#dt');$('#dt').innerHTML='';dlist=[];didx=-1}}else if(on('#sh'))hide('#sh')});
 
-function strip(a,all){return a.map((x,i)=>{reg[K(x)]=x;return`<button class="p${cur&&K(cur)==K(x)?' sel':''}" data-k="${E(K(x))}" aria-label="${E(x.name)}"><img loading="${all||i<14?'eager':'lazy'}" decoding="async" src="${E(pc(x.poster))}" alt="${E(x.name)}">${x.d?`<i class="pg" style="width:${Math.min(100,x.t/x.d*100)}%"></i>`:''}</button>`}).join('')}
+function strip(a,all){return a.map((x,i)=>{reg[K(x)]=x;return`<button class="p${cur&&K(cur)==K(x)?' sel':''}" data-k="${E(K(x))}" aria-label="${E(x.name)}"><img loading="${all||i<20?'eager':'lazy'}" src="${E(pc(x.poster))}" alt="${E(x.name)}">${x.d?`<i class="pg" style="width:${Math.min(100,x.t/x.d*100)}%"></i>`:''}</button>`}).join('')}
 const GN=[['Aksiyon','Action'],['Macera','Adventure'],['Animasyon','Animation'],['Komedi','Comedy'],['Suç','Crime'],['Belgesel','Documentary'],['Dram','Drama'],['Aile','Family'],['Fantastik','Fantasy'],['Korku','Horror'],['Gizem','Mystery'],['Romantik','Romance'],['Bilim Kurgu','Sci-Fi'],['Gerilim','Thriller'],['Savaş','War']];
 function genre(i){const g=GN[i],ty=tab=='series'?'series':'movie';let sk=0,items=[],busy=false,end=false;
 sheet('<h3>'+E(g[0])+'</h3><div class="grid-all" id="gl"></div><p class="m" id="gm">Yükleniyor…</p><button class="b" id="gx" style="display:none;width:100%;margin-top:14px">Daha fazla</button>',1);
@@ -378,7 +378,7 @@ else if(e.target.closest('#hero')&&hs[hi])openD(K(hs[hi]),hs.map(K));
 else if(g){const s=$('#r'+g.dataset.g);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}
 else if(t){tab=t.dataset.t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b===t));draw();cur=null;first()}});
 $('#bs').onclick=search;$('#bg').onclick=settings;
-(()=>{let q=0;$('#rows').addEventListener('scroll',e=>{const s=e.target;if(q||!s.classList||!s.classList.contains('strip'))return;q=1;requestAnimationFrame(()=>{q=0;const m=/^s(\d+)$/.exec(s.id||'');if(!m)return;const r=rows[+m[1]];if(!r||!r.items)return;const n=r._n||PN;if(n>=r.items.length||s.scrollLeft+s.clientWidth<s.scrollWidth-500)return;r._n=n+PN;s.insertAdjacentHTML('beforeend',strip(r.items.slice(n,n+PN),1))})},true)})();
+(()=>{let q=0;$('#rows').addEventListener('scroll',e=>{const s=e.target;if(q||!s.classList||!s.classList.contains('strip'))return;q=1;requestAnimationFrame(()=>{q=0;const lim=s.scrollLeft+s.clientWidth+1500;for(const c of s.children){if(c.offsetLeft>lim)break;const im=c.firstElementChild;if(im&&im.loading==='lazy')im.loading='eager'}const m=/^s(\d+)$/.exec(s.id||'');if(!m)return;const r=rows[+m[1]];if(!r||!r.items)return;const n=r._n||PN;if(n>=r.items.length||s.scrollLeft+s.clientWidth<s.scrollWidth-500)return;r._n=n+PN;s.insertAdjacentHTML('beforeend',strip(r.items.slice(n,n+PN),1))})},true)})();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 load();
 </script>
