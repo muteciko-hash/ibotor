@@ -261,7 +261,7 @@ input,textarea,select{display:block;width:100%;margin-top:5px;padding:12px;borde
 <div id="tt" role="status"></div>
 <script>
 /* ===== 1. Temel araçlar ===== */
-const SURUM='23.12.2026 b';
+const SURUM='23.12.2026 c';
 const $=s=>document.querySelector(s),L=localStorage;
 const J=(k,d)=>{try{return JSON.parse(L.getItem(k))||d}catch(e){return d}};
 /* Kayıt. Telefonun ayırdığı yer dolarsa liste önbelleği silinir; ayarlar, Listem ve geçmiş kaybolmaz */
@@ -600,8 +600,8 @@ else if(t.closest('#diz')){togI(x);paintB()}};
 $('#dt').onchange=e=>{if(e.target.id=='ssel')showS(+e.target.value)};
 
 /* ===== 9. Altyazı seçimi =====
-   Altyazı, bastığın dosyaya göre seçilir. Sıra: aynı dosyaya yapılmış olan, zamanı ölçülüp tutan, sürüm adı yakın olan.
-   Ölçü şöyle: OpenSubtitles başka dildeki bir altyazıya "birebir bu dosya" (m:'h') derse onun zamanları cetvel olur, Türkçeler onunla karşılaştırılır */
+   Zamanı aynı olan altyazılar bir kümede toplanır: biri oturmazsa kümesi de oturmaz, Oturmadı düğmesi öbür kümeye geçer.
+   Kümelerin sırası: birebir bu dosyaya yapılmış altyazı içeren (OpenSubtitles m:'h' der, başka dilde de olabilir), sonra sürüm adı bu dosyaya en çok benzeyen */
 const surum=t=>{const a=String(t||'').toLowerCase().replace(/\.(mkv|mp4|avi|m4v|mov|ts|srt|sub|ass|ssa|vtt|txt)$/,'').trim(),v=(r,n)=>r.test(a)?n:'',g=(/-\s?([a-z0-9]{2,15})(?:\s?[\[(][^\])]*[\])])*$/.exec(a)||[])[1]||'';
 return{a,t:v(/\b(cam(rip)?|hd-?cam|telesync|hd-?ts)\b/,'cam')||v(/remux|blu-?ray|\bb[dr]-?rip|\bbdr?\b/,'bd')||v(/web-?(dl|rip)|amzn|\bnf\b|dsnp|atvp|\bweb\b.*(26[45]|\d{3,4}p)/,'web')||v(/[hp]dtv/,'tv')||v(/dvd/,'dvd'),
 g:v(/yts|yify/,'yify')||(/^(dl|rip|ray|web|tr|tur|en|eng)$/.test(g)?'':g),e:['extended','director','unrated','uncut','theatrical','imax'].filter(k=>a.includes(k)).join()}};
@@ -610,33 +610,45 @@ function adPuan(k,z){const n=[z.movieReleaseName,z.subtitleFileName,z.release,z.
 return(n.some(q=>q.a==k.a)?100:0)+(t&&k.t?(t==k.t?30:-25):0)+(g&&g==k.g?45:0)-(n.length&&al('e')!=k.e?20:0)-(/\bcd ?-?[123]\b|\bdis[ck] ?[123]\b/.test(h)?60:0)-(/forced|foreign/.test(h)?60:0)+(/\.(srt|vtt|ass|ssa)(\?|$)/.test(z.url)?3:0)}
 /* Altyazı dosyasını okur: satırların başladığı saniyeler, sağlam ve bozuk Türkçe harf sayısı */
 const okC={};
-function oku1(u){return okC[u]||(okC[u]=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;const s=await r.text(),z=[],n=q=>(s.match(q)||[]).length;
+function oku1(u){return okC[u]||(okC[u]=(async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;const s=await r.text(),z=[],n=q=>(s.match(q)||[]).length;
 for(const m of s.matchAll(/(?:(\d+):)?(\d\d):(\d\d)[,.](\d{1,3})\s*-->/g))z.push((m[1]||0)*3600+m[2]*60+m[3]*1+('0.'+m[4])*1);
 return{z:z.sort((a,b)=>a-b),iyi:n(/[şğıŞĞİ]/g),kotu:n(/[ţđýþðŢĐÝÞÐ\uFFFD]/g)}}catch(e){delete okC[u];return null}finally{clearTimeout(t)}})())}
 /* OpenSubtitles bazı Türkçe dosyaları yanlış harf tablosuyla veriyor (ş yerine ţ). Doğru tablo denenir, düzelirse o kullanılır */
 async function altOku(z){let q=await oku1(z.url);if(q&&isT(z.lang)&&q.kotu>q.iyi){if(/strem\.io\//.test(z.url)){const u=/senc=/.test(z.url)?z.url.replace(/senc=[^&]*/,'senc=cp1254'):z.url+(z.url.includes('?')?'&':'?')+'senc=cp1254',w=u==z.url?null:await oku1(u);if(w&&w.iyi>w.kotu){z.url=u;q=w}}}z.bz=!!q&&isT(z.lang)&&q.kotu>q.iyi;return q}
+/* Aynı anda en çok n iş */
+const sirayla=(a,n,f)=>{let i=0;return Promise.all(Array.from({length:n},async()=>{while(i<a.length)await f(a[i++])}))};
+/* Sen kaynak seçerken Türkçeler arkada okunur, Oynat'ta beklemezsin */
+const onOku=a=>{sirayla(a.filter(z=>isT(z.lang)).slice(0,60),4,z=>oku1(z.url))};
 /* İki altyazıyı üst üste koyar: [hız oranı, kaç saniye kayık, ne kadar tutuyor 0-1] */
 const HIZ=[1,25/23.976,23.976/25,24/23.976,23.976/24,25/24,24/25];
 function olc(a,b){let en=[1,0,0];for(const k of HIZ){const h=new Uint16Array(1201);let j=0;for(const y of b){const t=y*k;while(j<a.length&&a[j]<t-60)j++;for(let i=j;i<a.length&&a[i]<=t+60;i++)h[Math.round((a[i]-t)*10)+600]++}
 for(let i=2;i<1199;i++){const g=2*(h[i-2]+h[i-1]+h[i]+h[i+1]+h[i+2])/(a.length+b.length);if(g>en[2]+(k==en[0]?0:.06))en=[k,(i-600)/10,g]}}return en}
-const tutar=r=>r[2]>=.35&&r[0]==1&&Math.abs(r[1])<=.6;
-/* Filmin yarısını kapsayan (CD1 gibi) altyazı elenir */
-const yarim=(a,b)=>{const u=(q,o)=>q[Math.floor((q.length-1)*o)],x=u(a,.02),y=u(a,.98);return(Math.min(u(b,.98),y)-Math.max(u(b,.02),x))/(y-x)<.8};
+const yuz=(q,o)=>q[Math.floor((q.length-1)*o)];
+/* b, a'nın süresinin beşte dördünden azını kapsıyorsa (CD1 gibi) yarımdır */
+const yarim=(a,b)=>{const x=yuz(a,.02),y=yuz(a,.98);return(Math.min(yuz(b,.98),y)-Math.max(yuz(b,.02),x))/(y-x)<.8};
 /* Filmin dört parçasında da tutuyor mu? Farklı kurguda altyazı bir yerden sonra kayar */
 const sabit=(a,b,o)=>{const n=[0,0,0,0],t=[0,0,0,0],s=a[0],l=(a[a.length-1]-s)/4||1;let j=0;for(const y of b){const x=y+o,c=Math.min(3,Math.max(0,Math.floor((x-s)/l)));t[c]++;while(j<a.length&&a[j]<x-.3)j++;if(j<a.length&&a[j]<=x+.3)n[c]++}return Math.min(...n.map((q,i)=>t[i]>15?q/t[i]:1))>=.35};
-/* Seçilen dosya için altyazıları en uygundan başlayarak sıralar. d: 3 birebir, 2 zamanı tutuyor, 1 bilinmiyor, 0 kayık, -1 başka kurgu */
-async function altSec(s,type,id,genel,havuz){const bitis=Date.now()+9000,bekle=(p,ms)=>Promise.race([p,uyku(Math.max(0,Math.min(ms,bitis-Date.now())))]),ad=s.fn||s.a,k=surum(ad),ek=[s.vh&&'videoHash='+s.vh,s.vs&&'videoSize='+s.vs,'filename='+encodeURIComponent(ad)].filter(Boolean).join('&'),
+/* Zamanları aynı mı (0,6 saniyeye kadar) */
+function ayni(a,b){if(yarim(a,b)||yarim(b,a))return false;const h=new Uint16Array(25);let j=0,g=0,o=0;for(const t of b){while(j<a.length&&a[j]<t-1.2)j++;for(let i=j;i<a.length&&a[i]<=t+1.2;i++)h[Math.round((a[i]-t)*10)+12]++}
+for(let i=2;i<23;i++){const n=h[i-2]+h[i-1]+h[i]+h[i+1]+h[i+2];if(n>g){g=n;o=(i-12)/10}}return 2*g/(a.length+b.length)>=.35&&Math.abs(o)<=.6&&sabit(a,b,o)}
+/* Seçilen dosya için altyazıları okur, kümeler ve sıralar. k: Türkçesi olan kümeler, l: düz liste, n: Türkçe sayısı, o: okunan, f: farklı zaman, h: parmak izi var mı */
+async function altSec(s,type,id,genel,havuz){const bitis=Date.now()+10000,bekle=(p,ms)=>Promise.race([p,uyku(Math.max(0,Math.min(ms,bitis-Date.now())))]),ad=s.fn||s.a,k=surum(ad),ek=[s.vh&&'videoHash='+s.vh,s.vs&&'videoSize='+s.vs,'filename='+encodeURIComponent(ad)].filter(Boolean).join('&'),
 ozel=[],iki=Promise.all([genel,getSubs(type,id,ek,ozel)]);await bekle(iki,4000);if(!ozel.concat(havuz).some(z=>isT(z.lang)))await bekle(iki,3500);
-const bak=new Set(),hep=ozel.concat(havuz).filter(z=>!bak.has(z.url)&&bak.add(z.url)).map((z,i)=>{const y=Object.assign({},z);y.p=adPuan(k,y)-i*.01;y.d=y.m=='h'?3:1;return y}),
-sira=(a,b)=>(b.d-(b.bz?.5:0))-(a.d-(a.bz?.5:0))||(a.d==2?b.g-a.g:!a.d&&a.kay!=null&&b.kay!=null?Math.abs(a.kay)-Math.abs(b.kay):0)||b.p-a.p,tr=hep.filter(z=>isT(z.lang)).sort(sira),bs=hep.filter(z=>!isT(z.lang)).sort((a,b)=>isE(b.lang)-isE(a.lang)||sira(a,b));
-if(tr.length&&tr[0].d<3){let cet=null;const dolu=q=>q&&q.z.length>40,hs=bs.filter(z=>z.d==3).slice(0,3);
-if(hs.length){const o=[];await bekle(Promise.all(hs.map(async z=>{const q=await oku1(z.url);if(dolu(q))o.push(q.z)})),3500);const say=o.map((q,i)=>o.filter((w,j)=>j!=i&&tutar(olc(q,w))).length);cet=o[say.indexOf(Math.max(...say))]||null}
-if(!cet)for(const z of bs.filter(z=>z.p>=30).sort((a,b)=>b.p-a.p).slice(0,2)){const q=await oku1(z.url);if(dolu(q)&&z.p>tr[0].p){cet=q.z;break}}
-for(let i=0;cet&&i<Math.min(tr.length,24)&&Date.now()<bitis;i+=6){await bekle(Promise.all(tr.slice(i,i+6).map(async z=>{const q=await altOku(z);if(!dolu(q))return;z.im=q.z.length+'|'+q.z[0]+'|'+q.z[q.z.length-1];const r=olc(cet,q.z);z.g=r[2];const b2=q.z.map(t=>t*r[0]);if(yarim(cet,b2)){z.d=-1;z.yr='Filmin yarısında bitiyor'}else if(r[2]>=.35&&!sabit(cet,b2,r[1])){z.d=-1;z.yr='Bir yerden sonra kayıyor'}else if(tutar(r))z.d=2;else if(r[2]>=.35){z.d=0;z.kay=r[0]==1?r[1]:null}else if(r[2]<.22||r[0]!=1||Math.abs(r[1])>.6)z.d=-1})),4000);if(tr.slice(0,i+6).some(z=>z.d==2&&!z.bz&&z.g>=.5))break}}
-tr.sort(sira);for(let i=0;i<3&&tr[0]&&!('bz'in tr[0])&&Date.now()<bitis;i++){await bekle(altOku(tr[0]),2500);tr.sort(sira)}
-/* Aynı altyazı iki kaynaktan gelmişse biri kalır */
-const im=new Set();return tr.filter(z=>!z.im||!im.has(z.im)&&im.add(z.im)).concat(bs)}
-const altNot=z=>z.d==3?'Bu dosyaya yapılmış':z.d==2?'Zamanı ölçüldü, tutuyor':z.d===0?(z.kay!=null?String(Math.abs(z.kay)).replace('.',',')+' sn '+(z.kay>0?'erken':'geç')+' geliyor':'Hızı farklı, kayar'):z.d<0?z.yr||'Bu dosyayla tutmuyor':z.p>=30?'Sürüm adı yakın':'Zamanı ölçülmedi';
+const bak=new Set(),hep=ozel.concat(havuz).filter(z=>!bak.has(z.url)&&bak.add(z.url)).map((z,i)=>Object.assign({},z,{p:adPuan(k,z)-i*.01})),pu=(a,b)=>b.p-a.p,tr=hep.filter(z=>isT(z.lang)).sort(pu),bs=hep.filter(z=>!isT(z.lang)).sort((a,b)=>isE(b.lang)-isE(a.lang)||(b.m=='h')-(a.m=='h')||b.p-a.p);
+if(!tr.length)return{l:bs,k:[],n:0,o:0,f:0,h:false};
+/* Adı belli olan öbür diller de okunur: adsız Türkçenin hangi sürüme ait olduğu, kümesindeki adlılardan anlaşılır */
+const is=bs.filter(z=>z.m=='h').slice(0,4).concat(tr.slice(0,60),bs.filter(z=>z.m!='h'&&altAd(z)).sort(pu).slice(0,14));
+await bekle(sirayla(is,8,async z=>{const q=await altOku(z);if(q&&q.z.length>40)z.t=q.z}),6000);
+const ku=[],ok=is.filter(z=>z.t);for(const z of ok){const c=ku.find(c=>ayni(c.t,z.t));if(c)c.u.push(z);else ku.push({t:z.t,u:[z]})}
+const son=t=>yuz(t,.98),med=ok.map(z=>son(z.t)).sort((a,b)=>a-b)[ok.length>>1];
+ku.forEach(c=>{const n=c.u.filter(altAd),hs=c.u.filter(z=>z.m=='h').length;c.tr=c.u.filter(z=>isT(z.lang)).sort((a,b)=>(b.m=='h')-(a.m=='h')||a.bz-b.bz||b.p-a.p);c.h=hs>0;c.y=son(c.t)<med*.8;c.p=Math.max(0,...n.map(z=>z.p));
+c.s=(hs?1000+50*hs:0)+c.p+5*Math.min(8,n.filter(z=>z.p>=25).length)-5*Math.min(8,n.filter(z=>z.p<=-15).length)+Math.min(5,c.tr.length)-(c.y?500:0)});
+const cet=ku.filter(c=>c.h).sort((a,b)=>b.s-a.s)[0];if(cet)ku.forEach(c=>{if(c.tr.length&&!c.h&&!c.y){const r=olc(cet.t,c.t);if(r[2]>=.35&&r[0]==1&&sabit(cet.t,c.t,r[1]))c.kay=r[1]}});
+/* Birebir dosyanın zamanına uyan Türkçe yoksa, kayması bilinen ve az olan öne gelir */
+const kt=ku.filter(c=>c.tr.length).sort((a,b)=>cet&&!cet.tr.length?(a.kay==null)-(b.kay==null)||Math.abs(a.kay)-Math.abs(b.kay)||b.s-a.s:b.s-a.s);
+const kum=kt.concat(tr.filter(z=>!z.t).map(z=>({u:[z],tr:[z],p:z.p,h:z.m=='h'})).sort((a,b)=>b.h-a.h));
+return{k:kum,l:kum.flatMap(c=>c.tr).concat(bs),n:tr.length,o:tr.filter(z=>z.t).length,f:kt.length,h:!!cet||!!s.vh}}
+const kNot=c=>(c.tr[0].m=='h'?'Bu dosyaya yapılmış':c.h?'Zamanı bu dosyayla tutuyor':c.y?'Filmin yarısında bitiyor':c.kay!=null?String(Math.abs(c.kay)).replace('.',',')+' sn '+(c.kay>0?'erken':'geç')+' geliyor':!c.t?'Zamanı ölçülmedi':c.p>=70?'Sürüm adı aynı':c.p>=25?'Sürümü yakın':'Tahmini')+(c.tr.length>1?' · '+c.tr.length+' altyazı aynı zamanlı':'')+(c.tr[0].bz?' · harfleri bozuk':'');
 
 /* ===== 10. Kaynaklar ===== */
 function addH(x,id){const a=adlar(x),o=hist.find(h=>a.includes(K(h))),m=/:(\d+:\d+)$/.exec(id||'');hist=hist.filter(h=>!a.includes(K(h)));hist.unshift(Object.assign(az(x,400),o?{t:o.t,d:o.d,s:o.s}:{},{o:o&&o.o||''},m?{s:m[1]}:{}));hist=hist.slice(0,20);W('hist',hist);if(m&&izMi(x))togI(x,1);else drawMine();paintB();isaret()}
@@ -654,28 +666,39 @@ const names=us.map(u=>{try{const h=new URL(u).hostname.split('.')[0];return h[0]
 names.forEach((n,i)=>{cn[n]=(cn[n]||0)+1;if(cn[n]>1)names[i]=n+' '+cn[n]});
 const yr=String(x.year||x.releaseInfo||'').slice(0,4),bl=/:(\d+):(\d+)$/.exec(id),sn=type=='series'&&bl?' S'+bl[1].padStart(2,'0')+'E'+bl[2].padStart(2,'0'):'';
 const fn=z=>{let n=type=='series'?x.name+sn:(/^\d{4}$/.test(yr)?x.name+' ('+yr+')':(z.a||x.name));n=n.replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();return /\.(mkv|mp4|avi|m4v|mov|ts)$/i.test(n)?n:n+(/\.mp4(\?|$)/i.test(z.url||'')?'.mp4':'.mkv')};
-let vs=null,sl=[],vn='',genel=Promise.resolve([]),havuz=[],elle=false,son='',mes=false,all=[],err=[],n=0,tb=0,fl=0,vis=[],kac=40;
-const sbr=()=>{const e=q('#sb2');if(!e)return;const z=sl.find(y=>y.url===vs),ay=z?sl.filter(y=>ln(y.lang)==ln(z.lang)):[],nt=z?altNot(z):'';e.innerHTML=sl.length?'<span>Altyazı: <b>'+E(vn||'Yok')+(z?' '+(ay.indexOf(z)+1)+'/'+ay.length:'')+'</b>'+(z&&!son&&!elle?'<small>Dosyaya göre seçilecek</small>':nt?`<small${z.d>1?' class="iyi"':''}>${nt}</small>`:'')+'</span><button data-ss="1">Sıradaki</button><button data-sc="1">Liste</button>':'Altyazı bulunamadı'};
-const pickS=z=>{vs=z?z.url:null;vn=z?ln(z.lang):'';sbr()};
-/* Aynı dildeki sıradaki altyazı; altyazı kayarsa geri dönüp buna basılır */
-const sirada=()=>{const v=sl.find(y=>y.url===vs),z=v||sl[0],a=sl.filter(y=>ln(y.lang)==ln(z.lang)),y=v?a[(a.indexOf(v)+1)%a.length]:z;elle=true;pickS(y);toast(a.length>1?'Sıradaki altyazı seçildi, şimdi Oynat’a bas':'Başka '+ln(z.lang)+' altyazı yok',2600)};
-/* Altyazıyı bu dosyaya göre seçer, sonra oynatıcıyı açar. Aynı dosyaya ikinci basışta beklemez */
-const ac=async(s,b)=>{if(mes)return;const ind=b.dataset.a=='d';
-if(cfg.vsub!='0'&&cfg.sub&&cfg.player!='nplayer'&&son!==s.url&&!(elle&&!son)){mes=true;const y=b.innerHTML;b.textContent='Altyazı seçiliyor…';const l=await altSec(s,type,kim,genel,havuz).catch(()=>null);mes=false;if(b.isConnected)b.innerHTML=y;if(!ok())return;
-if(l&&l.length){sl=l;elle=false;son=s.url;pickS(isT(l[0].lang)?l[0]:l.find(z=>isE(z.lang))||null)}}
-son=s.url;if(cfg.vsub!='0'&&cfg.sub)sbr();oynadi(x,id);location.href=ind?'infuse://x-callback-url/save?url='+encodeURIComponent(s.url)+'&filename='+encodeURIComponent(fn(s))+(vs?'&sub='+encodeURIComponent(vs):'')+'&download=1':(P[cfg.player]||P.vlc)(s.url,vs,fn(s))};
-const lst=()=>{const c=q('#sc');if(!c)return;if(c.innerHTML){c.innerHTML='';return}c.innerHTML='<button class="pk" data-sj="-1">Altyazısız</button>'+sl.slice(0,40).map((z,i)=>`<button class="pk" data-sj="${i}">${E(ln(z.lang))} · ${i+1}<small${z.d>1?' class="iyi"':''}>${E([son||z.d>1?altNot(z):'',altAd(z)].filter(Boolean).join(' · ')||(/\/\/([^/:]+)/.exec(z.url)||[])[1]||'')}</small></button>`).join('')};
+let vs=null,sl=[],vn='',genel=Promise.resolve([]),havuz=[],km=[],ki=-1,lis=[],oz='',elle=false,sonS=null,mes=false,all=[],err=[],n=0,tb=0,fl=0,vis=[],kac=40;
+const altAcik=()=>cfg.vsub!='0'&&!!cfg.sub&&cfg.player!='nplayer',dAd=s=>(s.fn||s.a||'').slice(0,160);
+const sbr=()=>{const e=q('#sb2');if(!e)return;const c=km[ki],n=sl.filter(z=>isT(z.lang)).length;
+const nt=c&&vs?kNot(c):vs&&oz=='hatir'?'Bu dosyada en son bunu kullandın':!sonS&&!elle&&n?n+' Türkçe altyazı var, dosyaya göre seçilecek':'';
+e.innerHTML=sl.length||vs?`<span>Altyazı: <b>${E(vn||'Yok')}${c&&vs?' '+(ki+1)+'/'+km.length:''}</b>${nt?`<small${c&&c.h?' class="iyi"':''}>${E(nt)}</small>`:''}${sonS&&oz&&oz!='hatir'?`<small>${E(oz)}</small>`:''}</span>${sonS&&n?'<button data-ss="1">Oturmadı</button>':''}<button data-sc="1">Liste</button>`:'Altyazı bulunamadı'};
+const pickS=(z,i)=>{vs=z?z.url:null;vn=z?ln(z.lang):'';ki=i==null?-1:i;sbr()};
+/* Liste: her farklı zamandan bir Türkçe, altında öbür diller. "Hepsi" bütün Türkçeleri açar */
+const lst=hep=>{const c=q('#sc');if(!c)return;if(c.innerHTML&&!hep){c.innerHTML='';return}const tr=sl.filter(z=>isT(z.lang)),kisa=km.length&&!hep;
+lis=(kisa?km.map((k,i)=>({z:k.tr[0],i})):tr.map(z=>({z,i:Math.max(-1,km.findIndex(k=>k.tr.includes(z)))}))).concat(sl.filter(z=>!isT(z.lang)).slice(0,25).map(z=>({z,i:-1})));
+c.innerHTML='<button class="pk" data-sj="-1">Altyazısız</button>'+lis.map((y,n)=>{const k=km[y.i];return`<button class="pk" data-sj="${n}">${E(ln(y.z.lang))}${isT(y.z.lang)?' · '+(kisa?y.i+1:n+1):''}<small${k&&k.h?' class="iyi"':''}>${E([k&&kisa?kNot(k):k?(y.i+1)+'. zaman':'',altAd(y.z)].filter(Boolean).join(' · ')||(/\/\/([^/:]+)/.exec(y.z.url)||[])[1]||'')}</small></button>`}).join('')+(kisa&&tr.length>km.length?`<button class="pk" data-sh="1">Türkçelerin hepsini göster (${tr.length})</button>`:'')};
+/* Bu dosya için altyazıları ölçer ve kümeler */
+const sec=async(s,b)=>{const y=b.innerHTML;b.textContent='Altyazı seçiliyor…';const r=await altSec(s,type,kim,genel,havuz).catch(()=>null);if(b.isConnected)b.innerHTML=y;if(!r||!ok())return false;sl=r.l;km=r.k;oz=r.n?r.n+' altyazı, '+r.o+' okundu'+(r.o?', '+r.f+' farklı zaman':'')+(r.h?'':', parmak izi yok'):'';return true};
+const yolla=(s,ind)=>{sonS=s;if(altAcik()){const a=J('alt',{});if(vs)a[dAd(s)]={u:vs,l:vn,z:Date.now()};else delete a[dAd(s)];W('alt',Object.fromEntries(Object.entries(a).sort((x,y)=>y[1].z-x[1].z).slice(0,60)));sbr()}
+oynadi(x,id);location.href=ind?'infuse://x-callback-url/save?url='+encodeURIComponent(s.url)+'&filename='+encodeURIComponent(fn(s))+(vs?'&sub='+encodeURIComponent(vs):'')+'&download=1':(P[cfg.player]||P.vlc)(s.url,vs,fn(s))};
+/* Oynat: aynı dosyada son kullandığın altyazı hatırlanır; yoksa dosyaya göre seçilir. Aynı dosyaya ikinci basışta beklemez */
+const ac=async(s,b)=>{if(mes)return;if(altAcik()&&!(sonS&&sonS.url==s.url)&&!(elle&&!sonS)){const h=J('alt',{})[dAd(s)];km=[];ki=-1;elle=false;
+if(h&&h.u){vs=h.u;vn=h.l||'Türkçe';oz='hatir'}else{mes=true;const t=await sec(s,b);mes=false;if(!ok())return;if(t){const e=sl.find(z=>isE(z.lang));if(km.length)pickS(km[0].tr[0],0);else pickS(e||null)}}}
+yolla(s,b.dataset.a=='d')};
+/* Oturmadı: zamanı aynı olanları atlar, öbür kümedeki altyazıyla filmi hemen açar */
+const oturmadi=async b=>{if(mes||!sonS)return;q('#sc').innerHTML='';if(!km.length){mes=true;const t=await sec(sonS,b);mes=false;if(!t)return;ki=km.findIndex(k=>k.tr.some(z=>z.url==vs))}
+if(!km.length||(km.length==1&&ki==0)){sbr();toast('Farklı zamanlı başka Türkçe altyazı yok',2800);return}
+const n=(ki+1)%km.length;if(!n)toast('Hepsi denendi, baştan başlıyor',2600);pickS(km[n].tr[0],n);yolla(sonS)};
 const list=()=>{q('#sl').innerHTML=vis.slice(0,kac).map((s,i)=>`<div class="src" data-i="${i}"><div class="si"><b>${E(s.a)}</b><small>${E(s.b)}</small></div><div class="sb"><span class="bd">${RL[s.r]}</span>${s.ok?'<span class="bd g">Hazır</span>':''}${s.tr?'<span class="bd tr">🇹🇷</span>':''}<span class="mt">${E(s.nm)}${s.sz?' · '+(s.sz>=1024?(s.sz/1024).toFixed(1)+' GB':Math.round(s.sz)+' MB'):''}</span></div><div class="sa"><button class="go" data-a="p">▶ Oynat</button><button data-a="c">Kopyala</button>${cfg.player=='infuse'?'<button data-a="d">⬇ Infuse’a ekle</button>':''}</div></div>`).join('')+(vis.length>kac?`<button class="b" data-kac style="width:100%">Kalan ${vis.length-kac} kaynağı göster</button>`:'')||(n<us.length?'<div class="src bos"></div>'.repeat(3):all.length?'<p class="m">Bu süzgeçte kaynak yok.</p>':'')};
 const rd=()=>{q('#st').innerHTML=['Tümü'].concat(names).map((t,i)=>`<button data-q="${i}"${i==tb?' class="sec"':''}>${E(t)} (${i?all.filter(s=>s.nm==names[i-1]).length:all.length})</button>`).join('');
 q('#sf').innerHTML=FL.map((f,i)=>`<button data-f="${i}"${i==fl?' class="sec"':''}>${f[0]}</button>`).join('');
 vis=all.filter(s=>(!tb||s.nm==names[tb-1])&&FL[fl][1](s)).sort(cmp);list();
 q('#sm').innerHTML=n<us.length?'Kaynaklar aranıyor… '+n+' / '+us.length+' eklenti yanıt verdi':(all.length?'':'Kaynak bulunamadı. ')+err.map(E).join('<br>')};
-kt.onclick=e=>{const t=e.target.closest('[data-q]'),f=e.target.closest('[data-f]'),r=e.target.closest('[data-i]'),a=e.target.closest('[data-a]'),c=e.target.closest('[data-sc]'),j=e.target.closest('[data-sj]');
-if(c)lst();else if(e.target.closest('[data-ss]')){q('#sc').innerHTML='';sirada()}else if(j){const i=+j.dataset.sj;elle=true;pickS(i<0?null:sl[i]);q('#sc').innerHTML=''}else if(t){tb=+t.dataset.q;kac=40;rd()}else if(f){fl=+f.dataset.f;kac=40;rd()}else if(e.target.closest('[data-kac]')){kac=999;rd()}else if(a&&r){const s=vis[r.dataset.i];if(!s)return;
+kt.onclick=e=>{const t=e.target.closest('[data-q]'),f=e.target.closest('[data-f]'),r=e.target.closest('[data-i]'),a=e.target.closest('[data-a]'),c=e.target.closest('[data-sc]'),j=e.target.closest('[data-sj]'),o=e.target.closest('[data-ss]');
+if(c)lst();else if(o)oturmadi(o);else if(e.target.closest('[data-sh]'))lst(1);else if(j){const y=lis[+j.dataset.sj];elle=true;pickS(y&&y.z,y&&y.i>=0?y.i:null);q('#sc').innerHTML='';if(sonS)toast('Seçildi, şimdi Oynat’a bas')}else if(t){tb=+t.dataset.q;kac=40;rd()}else if(f){fl=+f.dataset.f;kac=40;rd()}else if(e.target.closest('[data-kac]')){kac=999;rd()}else if(a&&r){const s=vis[r.dataset.i];if(!s)return;
 if(a.dataset.a=='c')navigator.clipboard.writeText(s.url).then(()=>toast('Kopyalandı'),()=>prompt('Bağlantıyı kopyala',s.url));else ac(s,a)}};
 rd();
 let kim=id;if(!/^tt/.test(id)){const no=await imdbNo(x).catch(()=>'');if(!ok())return;if(no)kim=no+id.slice(x.id.length)}
-if(cfg.vsub!='0'&&cfg.sub){q('#sb2').textContent='Altyazılar aranıyor…';genel=getSubs(type,kim,'',havuz,()=>{if(!ok()||son||elle||mes)return;sl=altSira(havuz.slice());pickS(sl.find(z=>isT(z.lang))||sl.find(z=>isE(z.lang))||null)});genel.then(()=>{if(ok()&&!sl.length&&!mes)sbr()})}
+if(altAcik()){q('#sb2').textContent='Altyazılar aranıyor…';genel=getSubs(type,kim,'',havuz,()=>{if(!ok()||sonS||elle||mes)return;sl=altSira(havuz.slice());const z=sl.find(z=>isT(z.lang))||sl.find(z=>isE(z.lang))||null;pickS(z);onOku(sl)});genel.then(()=>{if(ok()&&!sl.length&&!mes)sbr()})}
 us.forEach(async(u,i)=>{try{const d=await G(u+'/stream/'+type+'/'+kim+'.json',25000);(d.streams||[]).forEach(s=>{if(s.url)all.push(parse(s,names[i]))})}catch(e){err.push(names[i]+': '+e.message)}n++;if(ok())rd()})}
 const LN={tr:'Türkçe',tur:'Türkçe',en:'İngilizce',eng:'İngilizce',de:'Almanca',ger:'Almanca',deu:'Almanca',fr:'Fransızca',fre:'Fransızca',fra:'Fransızca',es:'İspanyolca',spa:'İspanyolca',it:'İtalyanca',ita:'İtalyanca',ru:'Rusça',rus:'Rusça',ar:'Arapça',ara:'Arapça',pt:'Portekizce',por:'Portekizce',pob:'Portekizce',pl:'Lehçe',pol:'Lehçe',nl:'Felemenkçe',dut:'Felemenkçe',nld:'Felemenkçe'},ln=c=>LN[String(c).toLowerCase()]||LN[String(c).toLowerCase().split(/[-_]/)[0]]||String(c||'?').toUpperCase(),isT=c=>/^(tr|tur|turkish|t[uü]rk[cç]e)(\b|[-_])/i.test(c||''),isE=c=>/^en/i.test(c||'');
 /* Altyazı eklentilerine sorar. Yanıt verenler sırayla kaba eklenir, yavaş kalan ötekileri bekletmez */
@@ -708,7 +731,7 @@ if(ok())o.innerHTML=h};
 $('#bk1').onclick=()=>{const t=JSON.stringify(oku());navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı'),()=>prompt('Kopyala',t))};
 $('#bk2').onclick=()=>{const t=prompt('Kopyaladığın ayarları yapıştır');if(!t)return;try{const o=JSON.parse(t);if(typeof o!='object'||!o||Array.isArray(o))throw 0;const y=Object.assign({},cfg);['cat','tmdb','omdb','src','sub','vsub','player','gor'].forEach(k=>{if(typeof o[k]=='string')y[k]=o[k]});$('#f1').value=y.cat;$('#f2').value=y.tmdb;$('#f3').value=y.omdb;$('#f4').value=y.src;$('#f6').value=y.sub;$('#f7').value=y.vsub=='0'?'0':'1';$('#f5').value=P[y.player]?y.player:'vlc';$('#f8').value=/^[012]$/.test(y.gor)?y.gor:'1';toast('Dolduruldu, şimdi Kaydet’e bas',3000)}catch(e){toast('Geçersiz ayar')}};
 /* Sadece bu uygulamanın kayıtları silinir; aynı adresteki öteki uygulamalarına dokunulmaz */
-$('#cl').onclick=()=>{if(confirm('Anahtarlar, Listem, izledim işaretleri ve geçmiş bu telefondan silinsin mi?')){svT=clearTimeout(svT);infT=clearTimeout(infT);Object.keys(L).filter(k=>['cfg','hist','fav','inf','izl','mola'].includes(k)||k.startsWith('cat:')).forEach(k=>L.removeItem(k));location.reload()}}}
+$('#cl').onclick=()=>{if(confirm('Anahtarlar, Listem, izledim işaretleri ve geçmiş bu telefondan silinsin mi?')){svT=clearTimeout(svT);infT=clearTimeout(infT);Object.keys(L).filter(k=>['cfg','hist','fav','inf','izl','mola','alt'].includes(k)||k.startsWith('cat:')).forEach(k=>L.removeItem(k));location.reload()}}}
 function search(){let items=[],sq=0,t;const ok=sheet('<input id="q" type="search" placeholder="Film veya dizi ara" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" style="width:calc(100% - 52px)"><div id="qr" class="grid-all" style="padding:14px 0"></div>',1),kt=SC,qr=$('#qr'),inp=$('#q');
 const ara=async()=>{const q=inp.value.trim(),my=++sq;if(q.length<2){items=[];qr.innerHTML='';return}if(!items.length)qr.innerHTML=SKA;
 const r=await Promise.all(['movie','series'].map(ty=>G('https://v3-cinemeta.strem.io/catalog/'+ty+'/top/search='+encodeURIComponent(q)+'.json').catch(e=>({h:e.message}))));if(my!=sq||!ok())return;
